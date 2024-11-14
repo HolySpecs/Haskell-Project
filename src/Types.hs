@@ -5,7 +5,7 @@ module Types (
     Entry (..),
 ) where
 
-import GHC.Generics
+import GHC.Generics ()
 
 data Entry = Entry {
         url_ :: String,
