@@ -25,7 +25,10 @@ source-repository head
 
 library
   exposed-modules:
-      Lib
+      Database
+      Fetch
+      Parse
+      Types
   other-modules:
       Paths_haskell_project
   autogen-modules:
