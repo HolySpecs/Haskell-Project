@@ -31,3 +31,5 @@ The main tasks are as follows:
 - Come up and implement an extra challenging feature (on top of the requirements above) that demonstrates additional technical ability (required for full marks).
 - Write a 1-2 page(s) report explaining what your app does, how to run it, and justify any design choices you have had to make. If you have implemented an extra feature, explain what that feature is, why it was challenging to implement, and what extra technical abilities were required.
 
+setup done -Chid
+
