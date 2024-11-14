@@ -13,8 +13,13 @@ main = do
     --conn <- dbConnection
     args <- getArgs
     case args of
-        -- ["create"] ->
-        -- ["loaddata"] ->
+        ["create"] -> do
+            conn <- initialiseDB
+            createTables conn
+            hSetBuffering stdout NoBuffering
+        -- ["loaddata"] -> do
+        --     conn <- initialiseDB
+        --     let url = "https://data.police.uk/api/crimes-street/"
         -- ["dumpdata"] ->
         -- add query option below
         _ -> syntaxError
