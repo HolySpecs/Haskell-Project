@@ -1,11 +1,9 @@
--- some parts are taken from covid-project, please add more for relavent database
+module Database where
+
 {-# LANGUAGE OverloadedStrings #-}
 
-
--- add depending on the functions that we need
--- module Database (
-
--- ) where
+-- See more Database.SQLite.Simple examples at
+-- https://hackage.haskell.org/package/sqlite-simple-0.4.18.0/docs/Database-SQLite-Simple.html
 
 import Types
 import Database.SQLite.Simple

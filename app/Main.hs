@@ -8,23 +8,18 @@ import Fetch
 import Parse
 import Database
 
---dunno if we need to use this function but here it is
-fixPath :: URL -> String -> URL
-fixPath url path
-    | take 4 path == "http" = path
-    | otherwise = url ++ path
-
+main :: IO ()
 main = do
-    conn <- dbConnection
+    --conn <- dbConnection
     args <- getArgs
     case args of
-        ["create"] ->
-        ["loaddata"] ->
-        ["dumpdata"] ->
+        -- ["create"] ->
+        -- ["loaddata"] ->
+        -- ["dumpdata"] ->
         -- add query option below
         _ -> syntaxError
-    close conn
 
+syntaxError :: IO ()
 syntaxError = putStrLn
     "Usage: stack run -- [args]\n\
     \\n\
