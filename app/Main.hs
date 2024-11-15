@@ -1,8 +1,6 @@
 module Main where
-
 import System.Environment
 import System.IO
-
 import Types
 import Fetch
 import Parse
