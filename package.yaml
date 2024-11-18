@@ -26,9 +26,6 @@ dependencies:
 - bytestring
 - aeson
 
-extra-deps:
-- dates-0.2.3.2
-
 ghc-options:
 - -Wall
 - -Wcompat

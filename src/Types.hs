@@ -1,8 +1,6 @@
 -- taken from covid-project, change to match database
 {-# LANGUAGE DeriveGeneric #-}
 
-
-
 -- module Types (
 --     Entry (..),
 --     Country (..),
@@ -21,7 +19,6 @@ module Types (
 ) where
 
 import GHC.Generics
-import Data.Dates
 
 -- table 1, entries of crime
 -- ask if this is correct format
@@ -45,22 +42,22 @@ data Category = Category {
 
 -- table 3, locations of crimes
 data Location = Location {
-    latitude :: Double,
+    latitude :: Float,
     street :: Street,
-    longitude :: Double
+    longitude :: Float
 } deriving (Show)
 
 -- table 4, street information
 data Street = Street {
-    id :: String,
+    street_id :: String,
     street_name :: String
 } deriving (Show)
 
 -- table 5, outcome information
 data Outcome = Outcome {
-    category :: String,
-    date :: DateTime
-}
+    outcome_category :: String,
+    date :: String
+} deriving (Show)
 
 -- data directly from api
 data Record = Record {
