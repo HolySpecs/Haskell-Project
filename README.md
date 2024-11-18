@@ -1,6 +1,9 @@
 # haskell-project, Group 24
 Implementation of a stack-based Haskell app for harvesting information from the web and saving it on an sqlite database.
 
+## Group Specific things
+For our group, we will be using Street-level crimes.
+
 ## Main tasks
 The main tasks are as follows:
 - We will be using the UK Police web api to get our data (https://data.police.uk/docs/)

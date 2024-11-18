@@ -1,4 +1,3 @@
--- taken from covid-project, please change
 module Fetch (
     download
 ) where

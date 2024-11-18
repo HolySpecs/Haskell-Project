@@ -11,3 +11,12 @@ import Database.SQLite.Simple.Internal
 import Control.Applicative
 import Database.SQLite.Simple.FromRow
 import Database.SQLite.Simple.ToRow
+
+instance FromRow Record where
+    fromRow = Record <$> field <*> field <*> field <*> field <*> field <*> field <*> field <*> field <*> field
+
+instance FromRow Category where
+    fromRow = Record <$> field <*> field
+
+instance ToRow Category where
+    toRow (Category )

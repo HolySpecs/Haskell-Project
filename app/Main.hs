@@ -1,20 +1,37 @@
 module Main where
-
 import System.Environment
 import System.IO
-
 import Types
 import Fetch
 import Parse
 import Database
 
+-- need to add more to loaddata and maybe fix the database and parse functions
 main :: IO ()
 main = do
     --conn <- dbConnection
     args <- getArgs
     case args of
-        -- ["create"] ->
-        -- ["loaddata"] ->
+        ["create"] -> do
+            conn <- initialiseDB
+            createTables conn
+            hSetBuffering stdout NoBuffering
+        ["loaddata"] -> do
+            conn <- initialiseDB
+            -- get the crimes that occured in the area of newham
+            -- september 2024
+            -- [51.585,0.030:51.492,-0.051:51.498,0.124]
+            let url = "https://data.police.uk/api/crimes-street/all-crime?date=2024-09&poly=51.585,0.030:51.492,-0.051:51.498,0.124"
+            print "Downloading"
+            json <- download url
+            print "Parsing..."
+            case (parseRecords json) of
+                Left err -> print err
+                Right recs -> do
+                    print "Saving on DB..."
+                    let firstFew = take 100000 (records recs)
+                    saveRecords conn firstFew
+                    print "Saved!"
         -- ["dumpdata"] ->
         -- add query option below
         _ -> syntaxError
