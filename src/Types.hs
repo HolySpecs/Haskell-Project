@@ -10,7 +10,6 @@
 
 module Types (
     Entry (..),
-    Category (..),
     Location (..),
     Street (..),
     Outcome (..),
@@ -23,21 +22,15 @@ import GHC.Generics
 -- table 1, entries of crime
 -- ask if this is correct format
 data Entry = Entry {
-    category_ :: Category,
+    category_ :: String,
     persistent_id_ :: String,
     month_ :: String,
     location_ :: Location,
-    context_ :: Maybe String,
+    context_ ::  String,
     api_id :: String,
     location_type_ :: String,
     location_subtype_ :: String,
-    outcome_status_ :: Outcome
-} deriving (Show)
-
--- table 2, category of crime
-data Category = Category {
-    url :: String,
-    category_name :: String
+    outcome_status_ :: Maybe Outcome
 } deriving (Show)
 
 -- table 3, locations of crimes
@@ -61,15 +54,15 @@ data Outcome = Outcome {
 
 -- data directly from api
 data Record = Record {
-    category :: Category,
+    category :: String,
     persistent_id :: String,
     month :: String,
     location :: Location,
-    context :: Maybe String,
+    context :: String,
     id :: String,
     location_type :: String,
     location_subtype :: String,
-    outcome_status :: Outcome
+    outcome_status :: Maybe Outcome
 } deriving (Show, Generic)
 
 data Records = Records {

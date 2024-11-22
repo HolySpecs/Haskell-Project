@@ -12,6 +12,14 @@ import Types (Records)
 
 -- rename fields if needed
 -- eg: renameFields "date" = "dateRep"
+-- format: renameFields <field name in haskell> = <field name in json>
+
+renameFields "street_name" = "name"
+renameFields "outcome_category" = "category"
+
+--these ones are conflicting, need investigating
+renameFields "api_id" = "id"
+renameFields "street_id" = "id"
 
 -- add the custom options here
 customOptions = defaultOptions {
