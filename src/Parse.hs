@@ -1,4 +1,4 @@
--- This is the example code from covid-project, please change as needed
+-- This needs to be overhauled
 {-# LANGUAGE DeriveGeneric #-}
 
 module Parse (

@@ -1,3 +1,4 @@
+-- This needs to be overhauled
 module Database where
 
 {-# LANGUAGE OverloadedStrings #-}
@@ -48,7 +49,7 @@ initialiseDB = open "newhamCrime.sqlite"
 --             \persistent_id VARCHAR(80) NOT NULL, \
 --             \month VARCHAR(80) NOT NULL, \
 --             \location_id INTEGER NOT NULL, \
---             \context VARCHAR(80), \
+--             \context VARCHAR(80) NOT NULL, \
 --             \id INTEGER NOT NULL, \
 --             \location_type VARCHAR(80) NOT NULL, \
 --             \location_subtype VARCHAR(80) NOT NULL, \
