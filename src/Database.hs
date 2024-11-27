@@ -34,43 +34,43 @@ instance FromRow Outcome where
     fromRow = Outcome <$> field <*> field
 
 instance ToRow Outcome where
-    toRow (Outcome outcome_category, date)
+    toRow (Outcome outcome_category date)
         = toRow (outcome_category, date)
 
 initialiseDB :: IO Connection
 initialiseDB = open "newhamCrime.sqlite"
 
-createTables :: Connection -> IO ()
-createTables conn = do
-    -- make 4 tables
-    execute_ conn "CREATE TABLE IF NOT EXISTS street_level_crimes (\
-        \category VARCHAR(80) NOT NULL, \
-        \persistent_id VARCHAR(80) NOT NULL, \
-        \month VARCHAR(80) NOT NULL, \
-        \location_id INTEGER NOT NULL, \
-        \context VARCHAR(80), \
-        \id INTEGER NOT NULL, \
-        \location_type VARCHAR(80) NOT NULL, \
-        \location_subtype VARCHAR(80) NOT NULL, \
-        \outcome_id INTEGER\
-    \)"
-    execute_ conn "CREATE TABLE IF NOT EXISTS locations (\
-        \location_id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, \
-        \latitude FLOAT NOT NULL, \
-        \street_id NOT NULL, \
-        \longitude FLOAT NOT NULL\
-    \)"
-    execute_ conn "CREATE TABLE IF NOT EXISTS streets (\
-        \street_id INTEGER PRIMARY KEY NOT NULL, \
-        \street_name VARCHAR(80) NOT NULL\
-    \)"
-    execute_ conn "CREATE TABLE IF NOT EXISTS outcomes (\
-        \outcome_id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, \
-        \outcome_category STRING NOT NULL, \
-        \date VARCHAR(80) NOT NULL\
-    \)"
+-- createTables :: Connection -> IO ()
+-- createTables conn = do
+--     -- make 4 tables
+--         execute_ conn "CREATE TABLE IF NOT EXISTS street_level_crimes (\
+--             \category VARCHAR(80) NOT NULL, \
+--             \persistent_id VARCHAR(80) NOT NULL, \
+--             \month VARCHAR(80) NOT NULL, \
+--             \location_id INTEGER NOT NULL, \
+--             \context VARCHAR(80), \
+--             \id INTEGER NOT NULL, \
+--             \location_type VARCHAR(80) NOT NULL, \
+--             \location_subtype VARCHAR(80) NOT NULL, \
+--             \outcome_id INTEGER\
+--         \)"
+--         execute_ conn "CREATE TABLE IF NOT EXISTS locations (\
+--             \location_id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, \
+--             \latitude FLOAT NOT NULL, \
+--             \street_id NOT NULL, \
+--             \longitude FLOAT NOT NULL\
+--         \)"
+--         execute_ conn "CREATE TABLE IF NOT EXISTS streets (\
+--             \street_id INTEGER PRIMARY KEY NOT NULL, \
+--             \street_name VARCHAR(80) NOT NULL\
+--         \)"
+--         execute_ conn "CREATE TABLE IF NOT EXISTS outcomes (\
+--             \outcome_id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, \
+--             \outcome_category VARCHAR(80) NOT NULL, \
+--             \date VARCHAR(80) NOT NULL\
+--         \)"
 
-createRecord :: Connection -> Record -> IO ()
+-- createRecord :: Connection -> Record -> IO ()
 -- need to be checked
 -- creteRecord conn record = do
 --     let entry = Entry {
@@ -86,7 +86,7 @@ createRecord :: Connection -> Record -> IO ()
 --     }
 --     execute conn "INSERT INTO street_level_crimes VALUES (?,?,?,?,?,?,?,?,?)" entry
 
-saveRecords :: Connection -> [Record] -> IO ()
-saveRecords conn = mapM_ (createRrecord conn)
+--saveRecords :: Connection -> [Record] -> IO ()
+--saveRecords conn = mapM_ (createRecord conn)
 
 --add queries here

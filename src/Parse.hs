@@ -18,12 +18,12 @@ renameFields "street_name" = "name"
 renameFields "outcome_category" = "category"
 
 --these ones are conflicting, need investigating
-renameFields "api_id" = "id"
-renameFields "street_id" = "id"
+--renameFields "api_id" = "id"
+--renameFields "street_id" = "location.street.id"
 
 -- add the custom options here
 customOptions = defaultOptions {
-    fieldLabelModifer = renameFields
+    fieldLabelModifier = renameFields
 }
 
 instance FromJSON Record where
@@ -33,3 +33,5 @@ instance FromJSON Records
 
 parseRecords :: L8.ByteString -> Either String Records
 parseRecords json = eitherDecode json :: Either String Records
+
+--need to write function to generate data.json file
