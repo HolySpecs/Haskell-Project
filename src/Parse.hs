@@ -39,7 +39,7 @@ instance FromJSON Record where
         --objects
         locationA <- a .: "location"
         streetA <- locationA .: "street"
-        outcome_status <- a .: "outcome_status"
+        outcome_status <- a .:? "outcome_status" .!= "N/A"
 
         --deconstruct the objects
         latitude <- locationA .: "latitude"
