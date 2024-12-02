@@ -13,63 +13,40 @@ import Control.Applicative
 import Database.SQLite.Simple.FromRow
 import Database.SQLite.Simple.ToRow
 
-instance FromRow Record where
-    fromRow = Record <$> field <*> field <*> field <*> field <*> field <*> field <*> field <*> field <*> field
 
-instance FromRow Location where
-    fromRow = Location <$> field <*> field <*> field
-
-instance ToRow Location where
-    toRow (Location latitide street longitude)
-        = toRow (latitude, street, longitude)
-
-
-instance FromRow Street where
-    fromRow = Street <$> field <*> field
-
-instance ToRow Street where
-    toRow (Street street_id street_name)
-        = toRow (street_id, street_name)
-
-instance FromRow Outcome where
-    fromRow = Outcome <$> field <*> field
-
-instance ToRow Outcome where
-    toRow (Outcome outcome_category date)
-        = toRow (outcome_category, date)
 
 initialiseDB :: IO Connection
 initialiseDB = open "newhamCrime.sqlite"
 
--- createTables :: Connection -> IO ()
--- createTables conn = do
---     -- make 4 tables
---         execute_ conn "CREATE TABLE IF NOT EXISTS street_level_crimes (\
---             \category VARCHAR(80) NOT NULL, \
---             \persistent_id VARCHAR(80) NOT NULL, \
---             \month VARCHAR(80) NOT NULL, \
---             \location_id INTEGER NOT NULL, \
---             \context VARCHAR(80) NOT NULL, \
---             \id INTEGER NOT NULL, \
---             \location_type VARCHAR(80) NOT NULL, \
---             \location_subtype VARCHAR(80) NOT NULL, \
---             \outcome_id INTEGER\
---         \)"
---         execute_ conn "CREATE TABLE IF NOT EXISTS locations (\
---             \location_id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, \
---             \latitude FLOAT NOT NULL, \
---             \street_id NOT NULL, \
---             \longitude FLOAT NOT NULL\
---         \)"
---         execute_ conn "CREATE TABLE IF NOT EXISTS streets (\
---             \street_id INTEGER PRIMARY KEY NOT NULL, \
---             \street_name VARCHAR(80) NOT NULL\
---         \)"
---         execute_ conn "CREATE TABLE IF NOT EXISTS outcomes (\
---             \outcome_id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, \
---             \outcome_category VARCHAR(80) NOT NULL, \
---             \date VARCHAR(80) NOT NULL\
---         \)"
+createTables :: Connection -> IO ()
+createTables conn = do
+    -- make 4 tables
+        execute_ conn "CREATE TABLE IF NOT EXISTS locations (\
+            \location_id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,\
+            \latitude FLOAT NOT NULL,\
+            \street_id NOT NULL,\
+            \longitude FLOAT NOT NULL\
+            \)"
+        execute_ conn "CREATE TABLE IF NOT EXISTS streets (\
+            \street_id INTEGER PRIMARY KEY NOT NULL, \
+            \street_name VARCHAR(80) NOT NULL\
+            \)"
+        execute_ conn "CREATE TABLE IF NOT EXISTS outcomes (\
+            \outcome_id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, \
+            \outcome_category VARCHAR(80) NOT NULL, \
+            \date VARCHAR(80) NOT NULL\
+            \)"
+        execute_ conn "CREATE TABLE IF NOT EXISTS street_level_crimes (\
+            \category VARCHAR(80) NOT NULL,\
+            \location_type VARCHAR(80) NOT NULL,\
+            \location_id INTEGER NOT NULL,\
+            \context VARCHAR(80) NOT NULL,\
+            \outcome_id VARCHAR(80),\
+            \persistent_id VARCHAR(80) NOT NULL,\
+            \api_id VARCHAR(80) PRIMARY KEY NOT NULL,\
+            \location_subtype VARCHAR(80) NOT NULL,\
+            \month VARCHAR(80) NOT NULL \
+            \)"
 
 -- createRecord :: Connection -> Record -> IO ()
 -- need to be checked

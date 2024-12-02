@@ -36,7 +36,8 @@ main = do
                     let firstFew = take 100000 (records recs)
                     saveRecords conn firstFew
                     print "Saved!"
-        -- ["dumpdata"] ->
+        --["dumpdata"] -> do
+
         -- add query option below
         _ -> syntaxError
 

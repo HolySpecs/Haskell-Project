@@ -8,7 +8,6 @@ module Parse (
 import Types
 import Data.Aeson
 import qualified Data.ByteString.Lazy.Char8 as L8
-import Types (Records)
 
 -- rename fields if needed
 -- eg: renameFields "date" = "dateRep"
@@ -27,11 +26,37 @@ customOptions = defaultOptions {
 }
 
 instance FromJSON Record where
-    parseJSON = genericParseJSON customOptions
+    parseJSON = withObject "Record" $ \a -> do
+        -- straightforward fields
+        category <- a .: "category"
+        location_type <- a .: "location_type"
+        context <- a .: "street"
+        persistent_id <- a .: "persistent_id"
+        id <- "id"
+        location_subtype <- "location_subtype"
+        month <- "month"
 
-instance FromJSON Records
+        --objects
+        locationA <- a .: "location"
+        streetA <- locationA .: "street"
+        outcome_status <- a .: "outcome_status"
+
+        --deconstruct the objects
+        latitude <- locationA .: "latitude"
+        street_id <- streetA .: "id"
+        street_name <- streetA .: "name"
+        longitude <- locationA .: "longitude"
+        outcome_category <- outcome_status .: "category"
+        outcome_date <- outcome_status .: "date"
+
+    return Record{..}
+
 
 parseRecords :: L8.ByteString -> Either String Records
 parseRecords json = eitherDecode json :: Either String Records
 
 --need to write function to generate data.json file
+instance ToJSON Record where
+    toJSON Record{..} = object [
+
+    ]

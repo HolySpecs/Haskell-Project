@@ -16,8 +16,8 @@ module Types (
     Record (..),
     Records (..)
 ) where
-
 import GHC.Generics
+import Data.ByteString (StrictByteString)
 
 -- table 1, entries of crime
 -- ask if this is correct format
@@ -41,15 +41,33 @@ entry: {
     location_subtype: String
     month: String
 }
+
+idea:
+first, go from nested to not nested
+then make the tables like covid
+
+
 -}
+-- data Entry = Entry {
+--     category_ :: String,
+--     location_type_ :: String,
+--     location_ :: String,
+--     context_ ::  String,
+--     outcome_status_ :: Maybe String,
+--     persistent_id_ :: String,
+--     api_id :: Int,
+--     location_subtype_ :: String,
+--     month_ :: String
+-- } deriving (Show)
+
 data Entry = Entry {
     category_ :: String,
     location_type_ :: String,
-    location_ :: Location,
-    context_ ::  String,
-    outcome_status_ :: Maybe Outcome,
+    location_street_id_ :: String,
+    context_ :: String,
+    outcome_status_category_ :: String,
     persistent_id_ :: String,
-    api_id :: Int,
+    api_id_ :: Int,
     location_subtype_ :: String,
     month_ :: String
 } deriving (Show)
@@ -57,21 +75,20 @@ data Entry = Entry {
 -- table 3, locations of crimes
 data Location = Location {
     latitude :: String,
-    street_id_ :: Street,
+    street_id_ :: String,
     longitude :: String
 } deriving (Show)
 
 -- table 4, street information
 data Street = Street {
     street_id :: Int,
-    street_name :: String
+    street_name_ :: String
 } deriving (Show)
 
 -- table 5, outcome information
 -- debatable if this needs to be a table
 data Outcome = Outcome {
-    outcome_id :: Int,
-    outcome_category :: String,
+    outcome_category_ :: String,
     date :: String
 } deriving (Show)
 
@@ -79,15 +96,20 @@ data Outcome = Outcome {
 -- data directly from api
 data Record = Record {
     category :: String,
-    persistent_id :: String,
-    month :: String,
-    location :: Location,
-    context :: String,
-    id :: String,
     location_type :: String,
+    location_lat :: String,
+    location_street_id :: Int,
+    street_name :: String,
+    location_long :: String,
+    context :: String,
+    outcome_status :: Maybe String,
+    outcome_category :: Maybe String,
+    outocme_date :: Maybe String,
+    persistent_id :: String,
+    id :: Int,
     location_subtype :: String,
-    outcome_status :: Maybe Outcome
-} deriving (Show, Generic)
+    month :: String 
+} deriving (Show)
 
 data Records = Records {
     records :: [Record]
