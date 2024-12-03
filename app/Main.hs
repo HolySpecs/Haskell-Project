@@ -12,10 +12,12 @@ main = do
     --conn <- dbConnection
     args <- getArgs
     case args of
+        -- make the sql database
         ["create"] -> do
             conn <- initialiseDB
             createTables conn
             hSetBuffering stdout NoBuffering
+        -- load crime data
         ["loaddata"] -> do
             conn <- initialiseDB
             -- get the crimes that occured in the area of newham
@@ -23,8 +25,10 @@ main = do
             -- [51.585,0.030:51.492,-0.051:51.498,0.124]
             let url = "https://data.police.uk/api/crimes-street/all-crime?date=2024-09&poly=51.585,0.030:51.492,-0.051:51.498,0.124"
             print "Downloading"
+            -- io action
             json <- download url
             print "Parsing..."
+            -- where the parse and database occurs
             case (parseRecords json) of
                 Left err -> print err
                 Right recs -> do
@@ -32,7 +36,8 @@ main = do
                     let firstFew = take 100000 (records recs)
                     saveRecords conn firstFew
                     print "Saved!"
-        -- ["dumpdata"] ->
+        --["dumpdata"] -> do
+
         -- add query option below
         _ -> syntaxError
 
