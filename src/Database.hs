@@ -1,5 +1,9 @@
 -- This needs to be overhauled
-module Database where
+module Database (
+    initialiseDB,
+    createTables,
+
+) where
 
 {-# LANGUAGE OverloadedStrings #-}
 
@@ -13,6 +17,25 @@ import Control.Applicative
 import Database.SQLite.Simple.FromRow
 import Database.SQLite.Simple.ToRow
 
+instance FromRow Record where
+    fromRow = Record <$> field <*> field <*> field <*> field <*> field <*> field <*> field <*> field <*> field <*> field <*> field <*> field <*> field
+
+instance FromRow Entry where
+    fromRow = Entry <$> field <*> field <*> field <*> field <*> field <*> field <*> field <*> field <*> field
+
+instance FromRow Location where
+    fromRow = Location <$> field <*> field <*> field
+
+instance ToRow Location where
+    toRow (Location latitude street_id_ longitude)
+        = toRow (latitude, street_id_, longitude)
+
+instance FromRow Street where
+    fromRow = Street <$> field <*> field
+
+instance ToRow Street where
+    toRow (Street street_id street_name_)
+        = toRow (street_id, street_name_)
 
 
 initialiseDB :: IO Connection
@@ -48,23 +71,48 @@ createTables conn = do
             \month VARCHAR(80) NOT NULL \
             \)"
 
--- createRecord :: Connection -> Record -> IO ()
--- need to be checked
--- creteRecord conn record = do
---     let entry = Entry {
---         category_ = category record,
---         persistent_id_ = persistent_id record,
---         month_ = month record,
---         location_ = ,
---         context_ = context record,
---         api_id = id record,
---         location_type_ = location_type record,
---         location_subtype_ = location_subtype record,
---         outcome_status_ = outcome_status record
---     }
---     execute conn "INSERT INTO street_level_crimes VALUES (?,?,?,?,?,?,?,?,?)" entry
+getOrCreateStreet :: Connection -> Int -> String -> IO Street
+getOrCreateStreet conn street_id street_name = do
+    let selectQuery = "SELECT * FROM streets WHERE street_id=:street_id AND street_name=:street_name"
+    results <- queryNamed conn selectQuery [":street_id" := street_id, ":street_name" := street_name]
+    if length results > 0 then
+        return . head $ results
+    else do
+        let insertQuery = "INSERT INTO streets (street_id, street_name) VALUES (?, ?)"
+        execute conn insertQuery (street_id, street_name)
+        getOrCreateStreet conn street_id street_name
 
---saveRecords :: Connection -> [Record] -> IO ()
---saveRecords conn = mapM_ (createRecord conn)
+getOrCreateLocation :: Connection -> String -> Int -> String -> IO Location
+getOrCreateLocation conn latitude street_id longitude = do
+    let selectQuery = "SELECT * FROM locations WHERE latitude=:latitude AND street_id=:street_id AND longitude=:longitude"
+    results <- queryNamed conn selectQuery ["latitude" := latitude, "street_id" := street_id, "longitude" := longitude]
+    if length results > 0 then
+        return . head $ results
+    else do 
+        let insertQuery = "INSERT INTO locations (latitude, street_id, longitude) VALUES (?, ?, ?)"
+        execute conn insertQuery (latitude, street_id, longitude)
+        getOrCreateLocation conn latitude street_id longitude
+
+-- needs completing
+createRecord :: Connection -> Record -> IO ()
+create Record conn record = do
+    street <- 
+    location <- 
+    let entry = Entry {
+        category_ = category record,
+        location_type_ = location_type record,
+        location_street_id_ =,
+        context_ = context record,
+        outcome_status_category_ =,
+        persistent_id_ = persistent_id record,
+        api_id_ = id record,
+        location_subtype_ =,
+        month_ = month record
+    }
+    execute conn "INSERT INTO street_level_crimes VALUES ()" entry
+
+saveRecords :: Connection -> [Record] -> IO ()
+saveRecords conn = mapM_ (createRecord conn)
 
 --add queries here
+

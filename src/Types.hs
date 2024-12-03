@@ -75,7 +75,7 @@ data Entry = Entry {
 -- table 3, locations of crimes
 data Location = Location {
     latitude :: String,
-    street_id_ :: String,
+    street_id_ :: Int,
     longitude :: String
 } deriving (Show)
 

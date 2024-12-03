@@ -1,5 +1,5 @@
 -- This needs to be overhauled
-{-# LANGUAGE DeriveGeneric #-}
+{-# LANGUAGE RecordWildCards #-}
 
 module Parse (
     parseRecords,
@@ -9,21 +9,7 @@ import Types
 import Data.Aeson
 import qualified Data.ByteString.Lazy.Char8 as L8
 
--- rename fields if needed
--- eg: renameFields "date" = "dateRep"
--- format: renameFields <field name in haskell> = <field name in json>
-
-renameFields "street_name" = "name"
-renameFields "outcome_category" = "category"
-
---these ones are conflicting, need investigating
---renameFields "api_id" = "id"
---renameFields "street_id" = "location.street.id"
-
--- add the custom options here
-customOptions = defaultOptions {
-    fieldLabelModifier = renameFields
-}
+-- f doing it like coivd project, I am using https://web.archive.org/web/20201121162141mp_/https://artyom.me/aeson#records-and-json as a reference
 
 instance FromJSON Record where
     parseJSON = withObject "Record" $ \a -> do
@@ -48,15 +34,12 @@ instance FromJSON Record where
         longitude <- locationA .: "longitude"
         outcome_category <- outcome_status .: "category"
         outcome_date <- outcome_status .: "date"
-
     return Record{..}
-
 
 parseRecords :: L8.ByteString -> Either String Records
 parseRecords json = eitherDecode json :: Either String Records
 
---need to write function to generate data.json file
-instance ToJSON Record where
-    toJSON Record{..} = object [
-
-    ]
+--can add more to change name of fields when being displayed
+instance ToJSON Record
+instance ToJSON Location
+instance ToJSON Street
