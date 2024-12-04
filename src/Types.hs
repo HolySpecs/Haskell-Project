@@ -12,12 +12,10 @@ module Types (
     Entry (..),
     Location (..),
     Street (..),
-    Outcome (..),
     Record (..),
     Records (..)
 ) where
 import GHC.Generics
-import Data.ByteString (StrictByteString)
 
 -- table 1, entries of crime
 -- ask if this is correct format
@@ -35,7 +33,10 @@ entry: {
         longitude: String
     }
     context: String
-    outcome_status: Maybe String
+    outcome_status: {
+        outcome:
+        date
+        }
     persistent_id: String
     id: int
     location_subtype: String
@@ -63,9 +64,11 @@ then make the tables like covid
 data Entry = Entry {
     category_ :: String,
     location_type_ :: String,
-    location_street_id_ :: String,
+    location_id_ :: Int,
     context_ :: String,
-    outcome_status_category_ :: String,
+    outcome_status_ :: String,
+    outcome_category_ :: String,
+    outcome_date_ :: String,
     persistent_id_ :: String,
     api_id_ :: Int,
     location_subtype_ :: String,
@@ -74,22 +77,16 @@ data Entry = Entry {
 
 -- table 3, locations of crimes
 data Location = Location {
-    latitude :: String,
-    street_id_ :: Int,
-    longitude :: String
+    location_id :: Int,
+    latitude_ :: String,
+    street_id__ :: Int,
+    longitude_ :: String
 } deriving (Show)
 
 -- table 4, street information
 data Street = Street {
-    street_id :: Int,
+    street_id_ :: Int,
     street_name_ :: String
-} deriving (Show)
-
--- table 5, outcome information
--- debatable if this needs to be a table
-data Outcome = Outcome {
-    outcome_category_ :: String,
-    date :: String
 } deriving (Show)
 
 -- This needs to be investigates, there's no "Records" in police api
@@ -97,16 +94,16 @@ data Outcome = Outcome {
 data Record = Record {
     category :: String,
     location_type :: String,
-    location_lat :: String,
-    location_street_id :: Int,
+    latitude :: String,
+    street_id :: Int,
     street_name :: String,
-    location_long :: String,
+    longitude :: String,
     context :: String,
-    outcome_status :: Maybe String,
-    outcome_category :: Maybe String,
-    outocme_date :: Maybe String,
+    outcome_status :: String,
+    outcome_category :: String,
+    outcome_date :: String,
     persistent_id :: String,
-    id :: Int,
+    api_id :: Int,
     location_subtype :: String,
     month :: String 
 } deriving (Show)

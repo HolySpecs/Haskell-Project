@@ -1,11 +1,10 @@
+{-# LANGUAGE OverloadedStrings #-}
+
 -- This needs to be overhauled
 module Database (
     initialiseDB,
-    createTables,
-
+    createTables
 ) where
-
-{-# LANGUAGE OverloadedStrings #-}
 
 -- See more Database.SQLite.Simple examples at
 -- https://hackage.haskell.org/package/sqlite-simple-0.4.18.0/docs/Database-SQLite-Simple.html
@@ -18,17 +17,22 @@ import Database.SQLite.Simple.FromRow
 import Database.SQLite.Simple.ToRow
 
 instance FromRow Record where
-    fromRow = Record <$> field <*> field <*> field <*> field <*> field <*> field <*> field <*> field <*> field <*> field <*> field <*> field <*> field
+    fromRow = Record <$> field <*> field <*> field <*> field <*> field <*> field <*> field <*> field <*> field <*> field <*> field <*> field <*> field <*> field
 
 instance FromRow Entry where
-    fromRow = Entry <$> field <*> field <*> field <*> field <*> field <*> field <*> field <*> field <*> field
+    fromRow = Entry <$> field <*> field <*> field <*> field <*> field <*> field <*> field <*> field <*> field <*> field <*> field
+
+--This is a problem, types mismatch
+instance ToRow Entry where
+    toRow (Entry category_ location_type_ location_id_ context_ outcome_status_ outcome_category_ outcome_date_ persistent_id_ api_id_ location__subtype month_)
+        = toRow (category_, location_type_, location_id_, context_, outcome_status_, outcome_category_, outcome_date_, persistent_id_, api_id_, location_subtype_, month_)
 
 instance FromRow Location where
-    fromRow = Location <$> field <*> field <*> field
+    fromRow = Location <$> field <*> field <*> field <*> field
 
 instance ToRow Location where
-    toRow (Location latitude street_id_ longitude)
-        = toRow (latitude, street_id_, longitude)
+    toRow (Location location_id latitude street_id_ longitude)
+        = toRow (location_id, latitude, street_id_, longitude)
 
 instance FromRow Street where
     fromRow = Street <$> field <*> field
@@ -64,7 +68,9 @@ createTables conn = do
             \location_type VARCHAR(80) NOT NULL,\
             \location_id INTEGER NOT NULL,\
             \context VARCHAR(80) NOT NULL,\
-            \outcome_id VARCHAR(80),\
+            \outcome_status VARCHAR(80) NOT NULL,\
+            \outcome_category VARCHAR(80) NOT NULL,\
+            \outcome_date VARCHAR(80) NOT NULL,\
             \persistent_id VARCHAR(80) NOT NULL,\
             \api_id VARCHAR(80) PRIMARY KEY NOT NULL,\
             \location_subtype VARCHAR(80) NOT NULL,\
@@ -95,21 +101,23 @@ getOrCreateLocation conn latitude street_id longitude = do
 
 -- needs completing
 createRecord :: Connection -> Record -> IO ()
-create Record conn record = do
-    street <- 
-    location <- 
+createRecord conn record = do
+    street <- getOrCreateStreet conn (street_id record) (street_name record)
+    location <- getOrCreateLocation conn (latitude record) (street_id record) (longitude record)
     let entry = Entry {
         category_ = category record,
         location_type_ = location_type record,
-        location_street_id_ =,
+        location_id_ = location_id location,
         context_ = context record,
-        outcome_status_category_ =,
+        outcome_status_= outcome_status record,
+        outcome_category_ = outcome_category record,
+        outcome_date_ = outcome_date record,
         persistent_id_ = persistent_id record,
-        api_id_ = id record,
-        location_subtype_ =,
+        api_id_ = api_id record,
+        location_subtype_ = location_subtype record,
         month_ = month record
     }
-    execute conn "INSERT INTO street_level_crimes VALUES ()" entry
+    execute conn "INSERT INTO street_level_crimes VALUES (?,?,?,?,?,?,?,?,?,?,?)" entry
 
 saveRecords :: Connection -> [Record] -> IO ()
 saveRecords conn = mapM_ (createRecord conn)

@@ -2,7 +2,7 @@
 {-# LANGUAGE RecordWildCards #-}
 
 module Parse (
-    parseRecords,
+    parseRecords
 ) where
 
 import Types
@@ -10,7 +10,7 @@ import Data.Aeson
 import qualified Data.ByteString.Lazy.Char8 as L8
 
 -- f doing it like coivd project, I am using https://web.archive.org/web/20201121162141mp_/https://artyom.me/aeson#records-and-json as a reference
-
+--needs investigating
 instance FromJSON Record where
     parseJSON = withObject "Record" $ \a -> do
         -- straightforward fields
@@ -18,7 +18,7 @@ instance FromJSON Record where
         location_type <- a .: "location_type"
         context <- a .: "street"
         persistent_id <- a .: "persistent_id"
-        id <- "id"
+        api_id <- "id"
         location_subtype <- "location_subtype"
         month <- "month"
 
@@ -32,9 +32,9 @@ instance FromJSON Record where
         street_id <- streetA .: "id"
         street_name <- streetA .: "name"
         longitude <- locationA .: "longitude"
-        outcome_category <- outcome_status .: "category"
-        outcome_date <- outcome_status .: "date"
-    return Record{..}
+        outcome_category <- outcome_status .:? "category" .!= "N/A"
+        outcome_date <- outcome_status .:? "date" .!= "N/A"
+        return Record{..}
 
 parseRecords :: L8.ByteString -> Either String Records
 parseRecords json = eitherDecode json :: Either String Records
