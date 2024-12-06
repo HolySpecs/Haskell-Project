@@ -37,7 +37,7 @@ instance ToRow OutcomeStatus where
         = toRow (outcome_id, outcome, date)
 
 instance FromRow Street where
-    fromRow = Street <$> field <$> field
+    fromRow = Street <$> field <*> field
 
 instance ToRow Street where
     toRow (Street street_id_ street_name_)
@@ -137,19 +137,24 @@ getOrCreateOutcomeStatus conn outcome date = do
         execute conn insertQuery (outcome, date)
         getOrCreateOutcomeStatus conn outcome date
 
--- needs completing
+-- outcome is fucked, need help
 createRecord :: Connection -> Record -> IO ()
 createRecord conn record = do
-    street <- getOrCreateStreet conn (street_id record) (street_name record)
-    location <- getOrCreateLocation conn (latitude record) (street_id record) (longitude record)
+    -- outcomeStatusEntry <- case outcome_status record of 
+    --     Just os -> getOrCreateOutcomeStatus conn (outcome os) (date os)
+    --     Nothing -> return $ OutcomeStatus 0 Nothing Nothing
+    streetEntry <- getOrCreateStreet conn (street_id_ (street (location record))) (street_name_ (street (location record)))
+    locationEntry <- getOrCreateLocation conn (latitude (location record)) (street_id_ streetEntry) (longitude (location record))
     let entry = Entry {
         category_ = category record,
         location_type_ = location_type record,
-        location_id_ = location_id location,
+        location_id_ = location_id locationEntry,
         context_ = context record,
-        outcome_status_= outcome_status record,
-        outcome_category_ = outcome_category record,
-        outcome_date_ = outcome_date record,
+        -- outcome_status_= 
+        --     if outcome_status record == Nothing then Nothing
+        --     else Just (outcome_id outcomeStatusEntry),
+        -- outcome_category_ = outcome_status record >>= outcome,
+        -- outcome_date_ = outcome_status record >>= date,
         persistent_id_ = persistent_id record,
         api_id_ = api_id record,
         location_subtype_ = location_subtype record,
