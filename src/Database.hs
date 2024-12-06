@@ -1,4 +1,5 @@
 {-# LANGUAGE OverloadedStrings #-}
+{-# OPTIONS_GHC -Wno-orphans #-}
 
 -- This needs to be overhauled
 module Database (
@@ -17,29 +18,55 @@ import Database.SQLite.Simple.FromRow
 import Database.SQLite.Simple.ToRow
 
 instance FromRow Record where
-    fromRow = Record <$> field <*> field <*> field <*> field <*> field <*> field <*> field <*> field <*> field <*> field <*> field <*> field <*> field <*> field
+    fromRow = Record
+        <$> field
+        <*> field
+        <*> field
+        <*> field
+        <*> field
+        <*> field
+        <*> field
+        <*> field
+        <*> field
 
-instance FromRow Entry where
-    fromRow = Entry <$> field <*> field <*> field <*> field <*> field <*> field <*> field <*> field <*> field <*> field <*> field
+instance FromRow OutcomeStatus where
+    fromRow = OutcomeStatus <$> field <*> field <*> field
 
---This is a problem, types mismatch
-instance ToRow Entry where
-    toRow (Entry category_ location_type_ location_id_ context_ outcome_status_ outcome_category_ outcome_date_ persistent_id_ api_id_ location__subtype month_)
-        = toRow (category_, location_type_, location_id_, context_, outcome_status_, outcome_category_, outcome_date_, persistent_id_, api_id_, location_subtype_, month_)
+instance ToRow OutcomeStatus where
+    toRow (OutcomeStatus outcome_id outcome date)
+        = toRow (outcome_id, outcome, date)
+
+instance FromRow Street where
+    fromRow = Street <$> field <$> field
+
+instance ToRow Street where
+    toRow (Street street_id_ street_name_)
+        = toRow (street_id_, street_name_)
 
 instance FromRow Location where
     fromRow = Location <$> field <*> field <*> field <*> field
 
 instance ToRow Location where
-    toRow (Location location_id latitude street_id_ longitude)
-        = toRow (location_id, latitude, street_id_, longitude)
+    toRow (Location location_id latitude street longitude)
+     = toRow (location_id, latitude, street, longitude)
 
-instance FromRow Street where
-    fromRow = Street <$> field <*> field
+instance FromRow Entry where
+    fromRow = Entry
+        <$> field
+        <*> field
+        <*> field
+        <*> field
+        <*> field
+        <*> field
+        <*> field
+        <*> field
+        <*> field
+        <*> field
+        <*> field
 
-instance ToRow Street where
-    toRow (Street street_id street_name_)
-        = toRow (street_id, street_name_)
+instance ToRow Entry where
+    toRow (Entry category_ location_type_ location_id_ context_ outcome_status_ outcome_category_ outcome_date_ persistent_id_ api_id_ location_subtype_ month_)
+        = toRow (category_, location_type_, location_id_, context_, outcome_status_, outcome_category_, outcome_date_, persistent_id_, api_id_, location_subtype_, month_)
 
 
 initialiseDB :: IO Connection
@@ -48,6 +75,11 @@ initialiseDB = open "newhamCrime.sqlite"
 createTables :: Connection -> IO ()
 createTables conn = do
     -- make 4 tables
+        execute_ conn "CREATE TABLE IF NOT EXISTS outcomes (\
+            \outcome_id INT PRIMARY KEY AUTOINCREMENT NOT NULL, \
+            \outcome_category VARCHAR(80) NOT NULL, \
+            \date VARCHAR(80) NOT NULL\
+            \)"
         execute_ conn "CREATE TABLE IF NOT EXISTS locations (\
             \location_id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,\
             \latitude FLOAT NOT NULL,\
@@ -55,22 +87,17 @@ createTables conn = do
             \longitude FLOAT NOT NULL\
             \)"
         execute_ conn "CREATE TABLE IF NOT EXISTS streets (\
-            \street_id INTEGER PRIMARY KEY NOT NULL, \
+            \street_id INT PRIMARY KEY NOT NULL, \
             \street_name VARCHAR(80) NOT NULL\
-            \)"
-        execute_ conn "CREATE TABLE IF NOT EXISTS outcomes (\
-            \outcome_id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, \
-            \outcome_category VARCHAR(80) NOT NULL, \
-            \date VARCHAR(80) NOT NULL\
             \)"
         execute_ conn "CREATE TABLE IF NOT EXISTS street_level_crimes (\
             \category VARCHAR(80) NOT NULL,\
             \location_type VARCHAR(80) NOT NULL,\
-            \location_id INTEGER NOT NULL,\
+            \location_id INT NOT NULL,\
             \context VARCHAR(80) NOT NULL,\
-            \outcome_status VARCHAR(80) NOT NULL,\
-            \outcome_category VARCHAR(80) NOT NULL,\
-            \outcome_date VARCHAR(80) NOT NULL,\
+            \outcome_status VARCHAR(80) DEFAULT NULL,\
+            \outcome_category VARCHAR(80) DEFAULT NULL,\
+            \outcome_date VARCHAR(80) DEFAULT NULL,\
             \persistent_id VARCHAR(80) NOT NULL,\
             \api_id VARCHAR(80) PRIMARY KEY NOT NULL,\
             \location_subtype VARCHAR(80) NOT NULL,\
@@ -99,6 +126,17 @@ getOrCreateLocation conn latitude street_id longitude = do
         execute conn insertQuery (latitude, street_id, longitude)
         getOrCreateLocation conn latitude street_id longitude
 
+getOrCreateOutcomeStatus :: Connection -> Maybe String -> Maybe String -> IO OutcomeStatus
+getOrCreateOutcomeStatus conn outcome date = do
+    let selectQuery = "SELECT * FROM outcomes WHERE outcome=:outcome AND date=:date"
+    results <- query conn selectQuery ["outcome" := outcome, "date" := date]
+    if length results > 0 then
+        return . head $ results
+    else do
+        let insertQuery = "INSERT INTO outcomes (outcome, date) VALUES (?, ?)"
+        execute conn insertQuery (outcome, date)
+        getOrCreateOutcomeStatus conn outcome date
+
 -- needs completing
 createRecord :: Connection -> Record -> IO ()
 createRecord conn record = do
@@ -123,4 +161,3 @@ saveRecords :: Connection -> [Record] -> IO ()
 saveRecords conn = mapM_ (createRecord conn)
 
 --add queries here
-
