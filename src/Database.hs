@@ -21,9 +21,9 @@ instance FromRow Record where
     fromRow = Record
         <$> field
         <*> field
+        <*> fromRow
         <*> field
-        <*> field
-        <*> field
+        <*> fromRow
         <*> field
         <*> field
         <*> field
@@ -44,7 +44,7 @@ instance ToRow Street where
         = toRow (street_id_, street_name_)
 
 instance FromRow Location where
-    fromRow = Location <$> field <*> field <*> field <*> field
+    fromRow = Location <$> field <*> field <*> fromRow <*> field
 
 instance ToRow Location where
     toRow (Location location_id latitude street longitude)
@@ -129,7 +129,7 @@ getOrCreateLocation conn latitude street_id longitude = do
 getOrCreateOutcomeStatus :: Connection -> Maybe String -> Maybe String -> IO OutcomeStatus
 getOrCreateOutcomeStatus conn outcome date = do
     let selectQuery = "SELECT * FROM outcomes WHERE outcome=:outcome AND date=:date"
-    results <- query conn selectQuery ["outcome" := outcome, "date" := date]
+    results <- queryNamed conn selectQuery ["outcome" := outcome, "date" := date]
     if length results > 0 then
         return . head $ results
     else do
@@ -140,21 +140,21 @@ getOrCreateOutcomeStatus conn outcome date = do
 -- outcome is fucked, need help
 createRecord :: Connection -> Record -> IO ()
 createRecord conn record = do
-    -- outcomeStatusEntry <- case outcome_status record of 
-    --     Just os -> getOrCreateOutcomeStatus conn (outcome os) (date os)
-    --     Nothing -> return $ OutcomeStatus 0 Nothing Nothing
     streetEntry <- getOrCreateStreet conn (street_id_ (street (location record))) (street_name_ (street (location record)))
     locationEntry <- getOrCreateLocation conn (latitude (location record)) (street_id_ streetEntry) (longitude (location record))
+    
+    outcomeStatusEntry <- case outcome_status record of
+        Just os -> Just <$> getOrCreateOutcomeStatus conn (outcome os) (date os)
+        Nothing -> return Nothing
+
     let entry = Entry {
         category_ = category record,
         location_type_ = location_type record,
         location_id_ = location_id locationEntry,
         context_ = context record,
-        -- outcome_status_= 
-        --     if outcome_status record == Nothing then Nothing
-        --     else Just (outcome_id outcomeStatusEntry),
-        -- outcome_category_ = outcome_status record >>= outcome,
-        -- outcome_date_ = outcome_status record >>= date,
+        outcome_status_= outcomeStatusEntry >>= (return . show . outcome_id),
+        outcome_category_ = outcomeStatusEntry >>= outcome,
+        outcome_date_ = outcomeStatusEntry >>= date,
         persistent_id_ = persistent_id record,
         api_id_ = api_id record,
         location_subtype_ = location_subtype record,
