@@ -29,12 +29,12 @@ instance FromRow Record where
         <*> field
         <*> field
 
-instance FromRow OutcomeStatus where
-    fromRow = OutcomeStatus <$> field <*> field <*> field
+-- instance FromRow OutcomeStatus where
+--     fromRow = OutcomeStatus <$> field <*> field <*> field
 
-instance ToRow OutcomeStatus where
-    toRow (OutcomeStatus outcome_id outcome date)
-        = toRow (outcome_id, outcome, date)
+-- instance ToRow OutcomeStatus where
+--     toRow (OutcomeStatus outcome_id outcome date)
+--         = toRow (outcome_id, outcome, date)
 
 instance FromRow Street where
     fromRow = Street <$> field <*> field
@@ -60,13 +60,10 @@ instance FromRow Entry where
         <*> field
         <*> field
         <*> field
-        <*> field
-        <*> field
-        <*> field
 
 instance ToRow Entry where
-    toRow (Entry category_ location_type_ location_id_ context_ outcome_status_ outcome_category_ outcome_date_ persistent_id_ api_id_ location_subtype_ month_)
-        = toRow (category_, location_type_, location_id_, context_, outcome_status_, outcome_category_, outcome_date_, persistent_id_, api_id_, location_subtype_, month_)
+    toRow (Entry category_ location_type_ location_id_ context_ persistent_id_ api_id_ location_subtype_ month_)
+        = toRow (category_, location_type_, location_id_, context_, persistent_id_, api_id_, location_subtype_, month_)
 
 
 initialiseDB :: IO Connection
@@ -95,9 +92,6 @@ createTables conn = do
             \location_type VARCHAR(80) NOT NULL,\
             \location_id INT NOT NULL,\
             \context VARCHAR(80) NOT NULL,\
-            \outcome_status VARCHAR(80) DEFAULT NULL,\
-            \outcome_category VARCHAR(80) DEFAULT NULL,\
-            \outcome_date VARCHAR(80) DEFAULT NULL,\
             \persistent_id VARCHAR(80) NOT NULL,\
             \api_id VARCHAR(80) PRIMARY KEY NOT NULL,\
             \location_subtype VARCHAR(80) NOT NULL,\
@@ -126,16 +120,16 @@ getOrCreateLocation conn latitude street_id longitude = do
         execute conn insertQuery (latitude, street_id, longitude)
         getOrCreateLocation conn latitude street_id longitude
 
-getOrCreateOutcomeStatus :: Connection -> Maybe String -> Maybe String -> IO OutcomeStatus
-getOrCreateOutcomeStatus conn outcome date = do
-    let selectQuery = "SELECT * FROM outcomes WHERE outcome=:outcome AND date=:date"
-    results <- queryNamed conn selectQuery ["outcome" := outcome, "date" := date]
-    if length results > 0 then
-        return . head $ results
-    else do
-        let insertQuery = "INSERT INTO outcomes (outcome, date) VALUES (?, ?)"
-        execute conn insertQuery (outcome, date)
-        getOrCreateOutcomeStatus conn outcome date
+-- getOrCreateOutcomeStatus :: Connection -> Maybe String -> Maybe String -> IO OutcomeStatus
+-- getOrCreateOutcomeStatus conn outcome date = do
+--     let selectQuery = "SELECT * FROM outcomes WHERE outcome=:outcome AND date=:date"
+--     results <- queryNamed conn selectQuery ["outcome" := outcome, "date" := date]
+--     if length results > 0 then
+--         return . head $ results
+--     else do
+--         let insertQuery = "INSERT INTO outcomes (outcome, date) VALUES (?, ?)"
+--         execute conn insertQuery (outcome, date)
+--         getOrCreateOutcomeStatus conn outcome date
 
 -- outcome is fucked, need help
 createRecord :: Connection -> Record -> IO ()
@@ -143,24 +137,24 @@ createRecord conn record = do
     streetEntry <- getOrCreateStreet conn (street_id_ (street (location record))) (street_name_ (street (location record)))
     locationEntry <- getOrCreateLocation conn (latitude (location record)) (street_id_ streetEntry) (longitude (location record))
     
-    outcomeStatusEntry <- case outcome_status record of
-        Just os -> Just <$> getOrCreateOutcomeStatus conn (outcome os) (date os)
-        Nothing -> return Nothing
+    -- outcomeStatusEntry <- case outcome_status record of
+    --     Just os -> Just <$> getOrCreateOutcomeStatus conn (outcome os) (date os)
+    --     Nothing -> return Nothing
 
     let entry = Entry {
         category_ = category record,
         location_type_ = location_type record,
         location_id_ = location_id locationEntry,
         context_ = context record,
-        outcome_status_= outcomeStatusEntry >>= (return . show . outcome_id),
-        outcome_category_ = outcomeStatusEntry >>= outcome,
-        outcome_date_ = outcomeStatusEntry >>= date,
+        -- outcome_status_= outcomeStatusEntry >>= (return . show . outcome_id),
+        -- outcome_category_ = outcomeStatusEntry >>= outcome,
+        -- outcome_date_ = outcomeStatusEntry >>= date,
         persistent_id_ = persistent_id record,
         api_id_ = api_id record,
         location_subtype_ = location_subtype record,
         month_ = month record
     }
-    execute conn "INSERT INTO street_level_crimes VALUES (?,?,?,?,?,?,?,?,?,?,?)" entry
+    execute conn "INSERT INTO street_level_crimes VALUES (?,?,?,?,?,?,?,?)" entry
 
 saveRecords :: Connection -> [Record] -> IO ()
 saveRecords conn = mapM_ (createRecord conn)
