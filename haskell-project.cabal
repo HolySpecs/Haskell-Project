@@ -40,6 +40,7 @@ library
       aeson
     , base >=4.7 && <5
     , bytestring
+    , directory
     , http-conduit
     , sqlite-simple
     , vector
@@ -58,6 +59,7 @@ executable haskell-project-exe
       aeson
     , base >=4.7 && <5
     , bytestring
+    , directory
     , haskell-project
     , http-conduit
     , sqlite-simple
@@ -78,6 +80,7 @@ test-suite haskell-project-test
       aeson
     , base >=4.7 && <5
     , bytestring
+    , directory
     , haskell-project
     , http-conduit
     , sqlite-simple

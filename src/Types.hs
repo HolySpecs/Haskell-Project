@@ -1,12 +1,11 @@
--- This needs to be changed slightly
-{-# LANGUAGE DeriveGeneric #-}
+{-|
+Module          : Types
+Description     : Denoting the types used and what fields are used
+Copyright       : (c) Nicholas Henryanto, 2024
+Maintainer      : ec20260@qmul.ac.uk
+-}
 
--- module Types (
---     Entry (..),
---     Country (..),
---     Record (..),
---     Records (..)
--- ) where
+{-# LANGUAGE DeriveGeneric #-}
 
 module Types (
     Entry (..),
@@ -18,12 +17,12 @@ module Types (
 ) where
 import GHC.Generics
 
+-- |The entry that is going in the street_level_crimes table
 data Entry = Entry {
     category_ :: String,
     location_type_ :: String,
     location_id_ :: Int,
     context_ :: String,
-    --outcome_status_ :: Maybe String,
     outcome_category_ :: String,
     outcome_date_ :: String,
     persistent_id_ :: String,
@@ -32,7 +31,7 @@ data Entry = Entry {
     month_ :: String
 } deriving (Show)
 
--- table 3, locations of crimes
+-- |Schema for locations table
 data Location = Location {
     location_id :: Int,
     latitude_ :: String,
@@ -40,17 +39,19 @@ data Location = Location {
     longitude_ :: String
 } deriving (Show, Generic)
 
--- table 4, street information
+-- |Schema for streets table
 data Street = Street {
     street_id_ :: Int,
     street_name_ :: String
 } deriving (Show, Generic)
 
+--
 data Outcome = Outcome {
     outcome_category__ :: String,
     date :: String
 } deriving (Show, Generic)
 
+-- |Schema to be parsed in from JSON file
 data Record = Record {
     category :: String,
     location_type :: String,
@@ -67,10 +68,7 @@ data Record = Record {
     month :: String
 } deriving (Show, Generic)
 
-
+-- |Keep the collection of records
 newtype Records = Records {
     records :: [Record]
 } deriving (Show, Generic)
-
-
--- location: 
