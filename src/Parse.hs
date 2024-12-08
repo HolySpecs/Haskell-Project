@@ -1,4 +1,7 @@
 -- This needs to be overhauled
+{-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE DeriveGeneric #-}
+{-# OPTIONS_GHC -Wno-orphans #-}
 {-# LANGUAGE RecordWildCards #-}
 
 module Parse (
@@ -8,38 +11,52 @@ module Parse (
 import Types
 import Data.Aeson
 import qualified Data.ByteString.Lazy.Char8 as L8
+import qualified Data.Vector as V
 
--- f doing it like coivd project, I am using https://web.archive.org/web/20201121162141mp_/https://artyom.me/aeson#records-and-json as a reference
---needs investigating
+renameFields "api_id" = "id"
+renameFields "street_id" = "id"
+renameFields other = other
+
+customOptions :: Options
+customOptions = defaultOptions {
+    fieldLabelModifier = renameFields
+}
+
+instance FromJSON Street
+instance FromJSON Location
+--instance FromJSON OutcomeStatus
 instance FromJSON Record where
-    parseJSON = withObject "Record" $ \a -> do
-        -- straightforward fields
-        category <- a .: "category"
-        location_type <- a .: "location_type"
-        context <- a .: "street"
-        persistent_id <- a .: "persistent_id"
-        api_id <- "id"
-        location_subtype <- "location_subtype"
-        month <- "month"
+    parseJSON = withObject "record" $ \o -> do
+        category <- o .: "category"
+        location_type <- o .: "location_type"
 
-        --objects
-        locationA <- a .: "location"
-        streetA <- locationA .: "street"
-        outcome_status <- a .:? "outcome_status" .!= "N/A"
+        locationO <- o .: "location"
+        latitude <- locationO .: "latitude"
+        streetO <- locationO .: "street"
+        street_id <- streetO .: "id"
+        street_name <- streetO .: "name"
+        longitude <- locationO .: "longitude"
 
-        --deconstruct the objects
-        latitude <- locationA .: "latitude"
-        street_id <- streetA .: "id"
-        street_name <- streetA .: "name"
-        longitude <- locationA .: "longitude"
-        outcome_category <- outcome_status .:? "category" .!= "N/A"
-        outcome_date <- outcome_status .:? "date" .!= "N/A"
+        context <- o .: "context"
+        --outcome_status <- o .:? "outcome"
+        persistent_id <- o .: "persistent_id"
+        api_id <- o .: "id"
+        location_subtype <- o .: "location_subtype"
+        month <- o .: "month"
         return Record{..}
+
+instance FromJSON Records where
+    parseJSON = withArray "Records" $ \arr -> do
+        records <- mapM parseJSON (V.toList arr)
+        return $ Records records
 
 parseRecords :: L8.ByteString -> Either String Records
 parseRecords json = eitherDecode json :: Either String Records
 
 --can add more to change name of fields when being displayed
-instance ToJSON Record
+instance ToJSON Record where
+    toJSON = genericToJSON customOptions
 instance ToJSON Location
 instance ToJSON Street
+--instance ToJSON OutcomeStatus
+instance ToJSON Records

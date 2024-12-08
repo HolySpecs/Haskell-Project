@@ -12,63 +12,20 @@ module Types (
     Entry (..),
     Location (..),
     Street (..),
+    --OutcomeStatus (..),
     Record (..),
     Records (..)
 ) where
 import GHC.Generics
-
--- table 1, entries of crime
--- ask if this is correct format
-{-
-data entry format
-entry: {
-    category: String
-    location_type: String
-    location: {
-        Latitude: String
-        street: {
-            id: int
-            name: String
-        }
-        longitude: String
-    }
-    context: String
-    outcome_status: {
-        outcome:
-        date
-        }
-    persistent_id: String
-    id: int
-    location_subtype: String
-    month: String
-}
-
-idea:
-first, go from nested to not nested
-then make the tables like covid
-
-
--}
--- data Entry = Entry {
---     category_ :: String,
---     location_type_ :: String,
---     location_ :: String,
---     context_ ::  String,
---     outcome_status_ :: Maybe String,
---     persistent_id_ :: String,
---     api_id :: Int,
---     location_subtype_ :: String,
---     month_ :: String
--- } deriving (Show)
 
 data Entry = Entry {
     category_ :: String,
     location_type_ :: String,
     location_id_ :: Int,
     context_ :: String,
-    outcome_status_ :: String,
-    outcome_category_ :: String,
-    outcome_date_ :: String,
+    --outcome_status_ :: Maybe String,
+    --outcome_category_ :: Maybe String,
+    --outcome_date_ :: Maybe String,
     persistent_id_ :: String,
     api_id_ :: Int,
     location_subtype_ :: String,
@@ -81,16 +38,34 @@ data Location = Location {
     latitude_ :: String,
     street_id__ :: Int,
     longitude_ :: String
-} deriving (Show)
+} deriving (Show, Generic)
 
 -- table 4, street information
 data Street = Street {
     street_id_ :: Int,
     street_name_ :: String
-} deriving (Show)
+} deriving (Show, Generic)
+
+-- data OutcomeStatus = OutcomeStatus {
+--     outcome_id :: Int,
+--     outcome :: Maybe String,
+--     date :: Maybe String
+-- } deriving (Show, Generic)
 
 -- This needs to be investigates, there's no "Records" in police api
 -- data directly from api
+-- data Record = Record {
+--     category :: String,
+--     location_type :: String,
+--     location :: Location,
+--     context :: String,
+--     --outcome_status :: Maybe OutcomeStatus,
+--     persistent_id :: String,
+--     api_id :: Int,
+--     location_subtype :: String,
+--     month :: String 
+-- } deriving (Show, Generic)
+
 data Record = Record {
     category :: String,
     location_type :: String,
@@ -99,16 +74,17 @@ data Record = Record {
     street_name :: String,
     longitude :: String,
     context :: String,
-    outcome_status :: String,
-    outcome_category :: String,
-    outcome_date :: String,
+    --outcome :: Maybe OutcomeStatus,
+    --outcome_category :: Maybe String,
+    --outcome_date :: Maybe String,
     persistent_id :: String,
     api_id :: Int,
     location_subtype :: String,
-    month :: String 
-} deriving (Show)
+    month :: String
+} deriving (Show, Generic)
 
-data Records = Records {
+
+newtype Records = Records {
     records :: [Record]
 } deriving (Show, Generic)
 
