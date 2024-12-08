@@ -4,7 +4,8 @@
 -- This needs to be overhauled
 module Database (
     initialiseDB,
-    createTables
+    createTables,
+    saveRecords
 ) where
 
 -- See more Database.SQLite.Simple examples at
@@ -23,7 +24,6 @@ instance FromRow Record where
         <*> field
         <*> fromRow
         <*> field
-        <*> fromRow
         <*> field
         <*> field
         <*> field
@@ -44,11 +44,12 @@ instance ToRow Street where
         = toRow (street_id_, street_name_)
 
 instance FromRow Location where
-    fromRow = Location <$> field <*> field <*> fromRow <*> field
+    fromRow = Location <$> field <*> field <*> (Street <$> field <*> field) <*> field
 
 instance ToRow Location where
-    toRow (Location location_id latitude street longitude)
-     = toRow (location_id, latitude, street, longitude)
+    toRow (Location location_id latitude (Street street_id_ street_name_) longitude) =
+        toRow (location_id, latitude, street_id_, street_name_, longitude)
+
 
 instance FromRow Entry where
     fromRow = Entry

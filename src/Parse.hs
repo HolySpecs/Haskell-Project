@@ -2,6 +2,7 @@
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE DeriveGeneric #-}
 {-# OPTIONS_GHC -Wno-orphans #-}
+{-# LANGUAGE RecordWildCards #-}
 
 module Parse (
     parseRecords
@@ -10,6 +11,7 @@ module Parse (
 import Types
 import Data.Aeson
 import qualified Data.ByteString.Lazy.Char8 as L8
+import qualified Data.Vector as V
 
 renameFields "api_id" = "id"
 renameFields "street_id" = "id"
@@ -22,11 +24,27 @@ customOptions = defaultOptions {
 
 instance FromJSON Street
 instance FromJSON Location
-instance FromJSON OutcomeStatus
+--instance FromJSON OutcomeStatus
 instance FromJSON Record where
-    parseJSON = genericParseJSON customOptions
+    parseJSON = withObject "record" $ \o -> do
+        category <- o .: "category"
+        location_type <- o .: "location_type"
+        location <- o .: "location"
+        context <- o .: "context"
+        --outcome_status <- o .:? "outcome"
+        persistent_id <- o .: "persistent_id"
+        api_id <- o .: "id"
+        location_subtype <- o .: "location_subtype"
+        month <- o .: "month"
+        return Record{..}
 
-instance FromJSON Records
+-- instance FromJSON Record where
+--     parseJSON = genericParseJSON customOptions
+
+instance FromJSON Records where
+    parseJSON = withArray "Records" $ \arr -> do
+        records <- mapM parseJSON (V.toList arr)
+        return $ Records records
 
 parseRecords :: L8.ByteString -> Either String Records
 parseRecords json = eitherDecode json :: Either String Records
@@ -36,5 +54,5 @@ instance ToJSON Record where
     toJSON = genericToJSON customOptions
 instance ToJSON Location
 instance ToJSON Street
-instance ToJSON OutcomeStatus
+--instance ToJSON OutcomeStatus
 instance ToJSON Records
