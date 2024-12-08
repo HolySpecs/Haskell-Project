@@ -26,6 +26,7 @@ dependencies:
 - bytestring
 - aeson
 - vector
+- directory
 
 ghc-options:
 - -Wall

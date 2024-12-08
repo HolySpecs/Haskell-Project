@@ -1,3 +1,13 @@
+{-|
+Module          : Types
+Description     : Denoting the types used and what fields are used
+Copyright       : (c) Nicholas Henryanto, 2024
+Maintainer      : ec20260@qmul.ac.uk
+
+Group 24, Assigned the UK Police web api and getting the street
+level crimes that occured in September 2024 in Newham.
+-}
+
 module Main where
 import System.Environment
 import System.IO
@@ -12,23 +22,23 @@ main = do
     --conn <- dbConnection
     args <- getArgs
     case args of
-        -- make the sql database
+        -- | Make the sql database
         ["create"] -> do
             conn <- initialiseDB
             createTables conn
             hSetBuffering stdout NoBuffering
-        -- load crime data
+        -- | Ask the API for the JSON data and save it in SQLite DB
         ["loaddata"] -> do
             conn <- initialiseDB
-            -- get the crimes that occured in the area of newham
-            -- september 2024
+            -- | Get the crimes that occured in the area of Newham
+            -- On September 2024 with latitude longitude of
             -- [51.585,0.030:51.492,-0.051:51.498,0.124]
             let url = "https://data.police.uk/api/crimes-street/all-crime?date=2024-09&poly=51.585,0.030:51.492,-0.051:51.498,0.124"
             print "Downloading"
-            -- io action
+            -- | Download the JSON data from the API url
             json <- download url
             print "Parsing..."
-            -- where the parse and database occurs
+            -- | Parse the data and save it to the SQLite DB
             case (parseRecords json) of
                 Left err -> print err
                 Right recs -> do
@@ -41,6 +51,7 @@ main = do
         -- add query option below
         _ -> syntaxError
 
+-- | Terminal Usage Instructions
 syntaxError :: IO ()
 syntaxError = putStrLn
     "Usage: stack run -- [args]\n\
