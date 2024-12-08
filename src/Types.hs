@@ -12,7 +12,7 @@ module Types (
     Entry (..),
     Location (..),
     Street (..),
-    --OutcomeStatus (..),
+    Outcome (..),
     Record (..),
     Records (..)
 ) where
@@ -24,8 +24,8 @@ data Entry = Entry {
     location_id_ :: Int,
     context_ :: String,
     --outcome_status_ :: Maybe String,
-    --outcome_category_ :: Maybe String,
-    --outcome_date_ :: Maybe String,
+    outcome_category_ :: String,
+    outcome_date_ :: String,
     persistent_id_ :: String,
     api_id_ :: Int,
     location_subtype_ :: String,
@@ -46,25 +46,10 @@ data Street = Street {
     street_name_ :: String
 } deriving (Show, Generic)
 
--- data OutcomeStatus = OutcomeStatus {
---     outcome_id :: Int,
---     outcome :: Maybe String,
---     date :: Maybe String
--- } deriving (Show, Generic)
-
--- This needs to be investigates, there's no "Records" in police api
--- data directly from api
--- data Record = Record {
---     category :: String,
---     location_type :: String,
---     location :: Location,
---     context :: String,
---     --outcome_status :: Maybe OutcomeStatus,
---     persistent_id :: String,
---     api_id :: Int,
---     location_subtype :: String,
---     month :: String 
--- } deriving (Show, Generic)
+data Outcome = Outcome {
+    outcome_category__ :: String,
+    date :: String
+} deriving (Show, Generic)
 
 data Record = Record {
     category :: String,
@@ -74,9 +59,8 @@ data Record = Record {
     street_name :: String,
     longitude :: String,
     context :: String,
-    --outcome :: Maybe OutcomeStatus,
-    --outcome_category :: Maybe String,
-    --outcome_date :: Maybe String,
+    outcome_category :: String,
+    outcome_date :: String,
     persistent_id :: String,
     api_id :: Int,
     location_subtype :: String,

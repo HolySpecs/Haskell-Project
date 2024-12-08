@@ -31,6 +31,8 @@ instance FromRow Record where
         <*> field
         <*> field
         <*> field
+        <*> field
+        <*> field
 
 -- instance FromRow OutcomeStatus where
 --     fromRow = OutcomeStatus <$> field <*> field <*> field
@@ -53,6 +55,13 @@ instance ToRow Location where
     toRow (Location location_id latitude street_id longitude) =
         toRow (location_id, latitude, street_id, longitude)
 
+instance FromRow Outcome where
+    fromRow = Outcome <$> field <*> field
+
+instance ToRow Outcome where
+    toRow (Outcome outcome_category__ date) =
+        toRow (outcome_category__, date)
+
 instance FromRow Entry where
     fromRow = Entry
         <$> field
@@ -63,10 +72,12 @@ instance FromRow Entry where
         <*> field
         <*> field
         <*> field
+        <*> field
+        <*> field
 
 instance ToRow Entry where
-    toRow (Entry category_ location_type_ location_id_ context_ persistent_id_ api_id_ location_subtype_ month_)
-        = toRow (category_, location_type_, location_id_, context_, persistent_id_, api_id_, location_subtype_, month_)
+    toRow (Entry category_ location_type_ location_id_ context_ outcome_category_ outcome_date_ persistent_id_ api_id_ location_subtype_ month_)
+        = toRow (category_, location_type_, location_id_, context_, outcome_category_, outcome_date_, persistent_id_, api_id_, location_subtype_, month_)
 
 
 initialiseDB :: IO Connection
@@ -95,6 +106,8 @@ createTables conn = do
             \location_type VARCHAR(80) NOT NULL,\
             \location_id INTEGER NOT NULL,\
             \context VARCHAR(80) NOT NULL,\
+            \outcome_category VARCHAR(80) NOT NULL,\
+            \outcome_date VARCHAR(80) NOT NULL,\
             \persistent_id VARCHAR(80) NOT NULL,\
             \api_id VARCHAR(80) PRIMARY KEY NOT NULL,\
             \location_subtype VARCHAR(80) NOT NULL,\
@@ -150,14 +163,14 @@ createRecord conn record = do
         location_id_ = location_id locationEntry,
         context_ = context record,
         -- outcome_status_= outcomeStatusEntry >>= (return . show . outcome_id),
-        -- outcome_category_ = outcomeStatusEntry >>= outcome,
-        -- outcome_date_ = outcomeStatusEntry >>= date,
+        outcome_category_ = outcome_category record,
+        outcome_date_ = outcome_date record,
         persistent_id_ = persistent_id record,
         api_id_ = api_id record,
         location_subtype_ = location_subtype record,
         month_ = month record
     }
-    execute conn "INSERT INTO street_level_crimes VALUES (?,?,?,?,?,?,?,?)" entry
+    execute conn "INSERT INTO street_level_crimes VALUES (?,?,?,?,?,?,?,?,?,?)" entry
 
 saveRecords :: Connection -> [Record] -> IO ()
 saveRecords conn = mapM_ (createRecord conn)
