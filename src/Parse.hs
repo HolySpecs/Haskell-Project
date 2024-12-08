@@ -29,7 +29,14 @@ instance FromJSON Record where
     parseJSON = withObject "record" $ \o -> do
         category <- o .: "category"
         location_type <- o .: "location_type"
-        location <- o .: "location"
+
+        locationO <- o .: "location"
+        latitude <- locationO .: "latitude"
+        streetO <- locationO .: "street"
+        street_id <- streetO .: "id"
+        street_name <- streetO .: "name"
+        longitude <- locationO .: "longitude"
+
         context <- o .: "context"
         --outcome_status <- o .:? "outcome"
         persistent_id <- o .: "persistent_id"
@@ -37,9 +44,6 @@ instance FromJSON Record where
         location_subtype <- o .: "location_subtype"
         month <- o .: "month"
         return Record{..}
-
--- instance FromJSON Record where
---     parseJSON = genericParseJSON customOptions
 
 instance FromJSON Records where
     parseJSON = withArray "Records" $ \arr -> do

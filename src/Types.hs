@@ -35,9 +35,9 @@ data Entry = Entry {
 -- table 3, locations of crimes
 data Location = Location {
     location_id :: Int,
-    latitude :: String,
-    street :: Street,
-    longitude :: String
+    latitude_ :: String,
+    street_id__ :: Int,
+    longitude_ :: String
 } deriving (Show, Generic)
 
 -- table 4, street information
@@ -54,17 +54,35 @@ data Street = Street {
 
 -- This needs to be investigates, there's no "Records" in police api
 -- data directly from api
+-- data Record = Record {
+--     category :: String,
+--     location_type :: String,
+--     location :: Location,
+--     context :: String,
+--     --outcome_status :: Maybe OutcomeStatus,
+--     persistent_id :: String,
+--     api_id :: Int,
+--     location_subtype :: String,
+--     month :: String 
+-- } deriving (Show, Generic)
+
 data Record = Record {
     category :: String,
     location_type :: String,
-    location :: Location,
+    latitude :: String,
+    street_id :: Int,
+    street_name :: String,
+    longitude :: String,
     context :: String,
-    --outcome_status :: Maybe OutcomeStatus,
+    --outcome :: Maybe OutcomeStatus,
+    --outcome_category :: Maybe String,
+    --outcome_date :: Maybe String,
     persistent_id :: String,
     api_id :: Int,
     location_subtype :: String,
-    month :: String 
+    month :: String
 } deriving (Show, Generic)
+
 
 newtype Records = Records {
     records :: [Record]

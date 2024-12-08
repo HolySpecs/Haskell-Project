@@ -22,7 +22,10 @@ instance FromRow Record where
     fromRow = Record
         <$> field
         <*> field
-        <*> fromRow
+        <*> field
+        <*> field
+        <*> field
+        <*> field
         <*> field
         <*> field
         <*> field
@@ -44,12 +47,11 @@ instance ToRow Street where
         = toRow (street_id_, street_name_)
 
 instance FromRow Location where
-    fromRow = Location <$> field <*> field <*> (Street <$> field <*> field) <*> field
+    fromRow = Location <$> field <*> field <*> field <*> field
 
 instance ToRow Location where
-    toRow (Location location_id latitude (Street street_id_ street_name_) longitude) =
-        toRow (location_id, latitude, street_id_, street_name_, longitude)
-
+    toRow (Location location_id latitude street_id longitude) =
+        toRow (location_id, latitude, street_id, longitude)
 
 instance FromRow Entry where
     fromRow = Entry
@@ -73,25 +75,25 @@ initialiseDB = open "newhamCrime.sqlite"
 createTables :: Connection -> IO ()
 createTables conn = do
     -- make 4 tables
-        execute_ conn "CREATE TABLE IF NOT EXISTS outcomes (\
-            \outcome_id INT PRIMARY KEY AUTOINCREMENT NOT NULL, \
-            \outcome_category VARCHAR(80) NOT NULL, \
-            \date VARCHAR(80) NOT NULL\
+        -- execute_ conn "CREATE TABLE IF NOT EXISTS outcomes (\
+        --     \outcome_id INT PRIMARY KEY AUTOINCREMENT NOT NULL, \
+        --     \outcome_category VARCHAR(80) NOT NULL, \
+        --     \date VARCHAR(80) NOT NULL\
+        --     \)"
+        execute_ conn "CREATE TABLE IF NOT EXISTS streets (\
+            \street_id INTEGER PRIMARY KEY NOT NULL, \
+            \street_name VARCHAR(80) NOT NULL\
             \)"
         execute_ conn "CREATE TABLE IF NOT EXISTS locations (\
             \location_id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,\
-            \latitude FLOAT NOT NULL,\
-            \street_id NOT NULL,\
-            \longitude FLOAT NOT NULL\
-            \)"
-        execute_ conn "CREATE TABLE IF NOT EXISTS streets (\
-            \street_id INT PRIMARY KEY NOT NULL, \
-            \street_name VARCHAR(80) NOT NULL\
+            \latitude VARCHAR(80) NOT NULL,\
+            \street_id INTEGER NOT NULL,\
+            \longitude VARCHAR(80) NOT NULL\
             \)"
         execute_ conn "CREATE TABLE IF NOT EXISTS street_level_crimes (\
             \category VARCHAR(80) NOT NULL,\
             \location_type VARCHAR(80) NOT NULL,\
-            \location_id INT NOT NULL,\
+            \location_id INTEGER NOT NULL,\
             \context VARCHAR(80) NOT NULL,\
             \persistent_id VARCHAR(80) NOT NULL,\
             \api_id VARCHAR(80) PRIMARY KEY NOT NULL,\
@@ -113,7 +115,7 @@ getOrCreateStreet conn street_id street_name = do
 getOrCreateLocation :: Connection -> String -> Int -> String -> IO Location
 getOrCreateLocation conn latitude street_id longitude = do
     let selectQuery = "SELECT * FROM locations WHERE latitude=:latitude AND street_id=:street_id AND longitude=:longitude"
-    results <- queryNamed conn selectQuery ["latitude" := latitude, "street_id" := street_id, "longitude" := longitude]
+    results <- queryNamed conn selectQuery [":latitude" := latitude, ":street_id" := street_id, ":longitude" := longitude]
     if length results > 0 then
         return . head $ results
     else do 
@@ -135,8 +137,8 @@ getOrCreateLocation conn latitude street_id longitude = do
 -- outcome is fucked, need help
 createRecord :: Connection -> Record -> IO ()
 createRecord conn record = do
-    streetEntry <- getOrCreateStreet conn (street_id_ (street (location record))) (street_name_ (street (location record)))
-    locationEntry <- getOrCreateLocation conn (latitude (location record)) (street_id_ streetEntry) (longitude (location record))
+    streetEntry <- getOrCreateStreet conn (street_id record) (street_name record)
+    locationEntry <- getOrCreateLocation conn (latitude record) (street_id record) (longitude record)
     
     -- outcomeStatusEntry <- case outcome_status record of
     --     Just os -> Just <$> getOrCreateOutcomeStatus conn (outcome os) (date os)
