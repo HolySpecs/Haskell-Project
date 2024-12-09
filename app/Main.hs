@@ -15,11 +15,15 @@ import Types
 import Fetch
 import Parse
 import Database
+    ( createTables,
+      initialiseDB,
+      removeDB,
+      saveRecords,
+      queryCategoryTotalEntries,
+      queryCategoryAllEntries)
 
--- need to add more to loaddata and maybe fix the database and parse functions
 main :: IO ()
 main = do
-    --conn <- dbConnection
     args <- getArgs
     case args of
         -- | Make the sql database
@@ -46,9 +50,19 @@ main = do
                     let firstFew = take 100000 (records recs)
                     saveRecords conn firstFew
                     print "Saved!"
+        ["delete"] -> do
+            removeDB
         --["dumpdata"] -> do
 
         -- add query option below
+        ["category", categoryName] -> do
+            conn <- initialiseDB
+            entries <- queryCategoryAllEntries conn categoryName
+            mapM_ print entries
+        ["categorycount"] -> do
+            conn <- initialiseDB
+            queryCategoryTotalEntries conn
+
         _ -> syntaxError
 
 -- | Terminal Usage Instructions
@@ -56,7 +70,10 @@ syntaxError :: IO ()
 syntaxError = putStrLn
     "Usage: stack run -- [args]\n\
     \\n\
-    \create                 create sqlite database and tables\n\
-    \loaddata               download data from API and save to the database\n\
-    \dumpdata               generate data.json file with all data on database\n\
-    \<query> <query_args>   run some queries on the database\n"
+    \create                                 create sqlite database and tables\n\
+    \loaddata                               download data from API and save to the database\n\
+    \dumpdata                               generate data.json file with all data on database\n\
+    \delete                                 delete sqlite database file\n\
+    \category <categoryName>                Print all entries for a given category (e.g. anti-social-behaviour)\n\
+    \categorycount                          show the amount of crime categories stored in street_level_crimes\n\
+    \<query> <query_args>                   run some queries on the database\n"

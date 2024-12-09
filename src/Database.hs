@@ -11,8 +11,11 @@ Maintainer      : ec20260@qmul.ac.uk
 -- This needs to be overhauled
 module Database (
     initialiseDB,
+    removeDB,
     createTables,
-    saveRecords
+    saveRecords,
+    queryCategoryTotalEntries,
+    queryCategoryAllEntries
 ) where
 
 -- See more Database.SQLite.Simple examples at
@@ -86,15 +89,18 @@ instance ToRow Entry where
     toRow (Entry category_ location_type_ location_id_ context_ outcome_category_ outcome_date_ persistent_id_ api_id_ location_subtype_ month_)
         = toRow (category_, location_type_, location_id_, context_, outcome_category_, outcome_date_, persistent_id_, api_id_, location_subtype_, month_)
 
--- | Create the newhamCrime.sqlite file, delete if it exists
+-- | Create the newhamCrime.sqlite file
 initialiseDB :: IO Connection
-initialiseDB = do
+initialiseDB = open "newhamCrime.sqlite"
+
+-- | Delete the newhamCrime.sqlite file if it exists
+removeDB :: IO ()
+removeDB = do
     let dbPath = "newhamCrime.sqlite"
     fileExists <- doesFileExist dbPath
     if fileExists
         then removeFile dbPath
-        else writeFile dbPath ""
-    open dbPath
+        else putStrLn "DB does not exist, run create to create DB"
 
 -- | Construct 3 tables
 createTables :: Connection -> IO ()
@@ -120,7 +126,7 @@ createTables conn = do
             \outcome_category VARCHAR(80) NOT NULL,\
             \outcome_date VARCHAR(80) NOT NULL,\
             \persistent_id VARCHAR(80) NOT NULL,\
-            \api_id VARCHAR(80) PRIMARY KEY NOT NULL,\
+            \api_id INTEGER PRIMARY KEY NOT NULL,\
             \location_subtype VARCHAR(80) NOT NULL,\
             \month VARCHAR(80) NOT NULL \
             \)"
@@ -180,3 +186,21 @@ saveRecords :: Connection -> [Record] -> IO ()
 saveRecords conn = mapM_ (createRecord conn)
 
 -- | Queries to display data to the user
+
+-- | Query to list unique crime categories and group them
+queryCategoryTotalEntries :: Connection -> IO ()
+queryCategoryTotalEntries conn = do
+    let categoryQuery = "SELECT category, COUNT(*) FROM street_level_crimes GROUP BY category"
+    queryResults <- query_ conn categoryQuery :: IO [(String, Int)]
+    mapM_ (\(category, count) -> putStrLn $ "Category: " ++ category ++ ", Count: " ++ show count) queryResults
+
+-- | Query to return records with given category
+queryCategoryAllEntries :: Connection -> String -> IO [Record]
+queryCategoryAllEntries conn categoryName = do
+    putStrLn $ "Looking for " ++ categoryName ++ " entries..."
+    let sql = "SELECT street_level_crimes.category, street_level_crimes.location_type, locations.latitude, locations.street_id, streets.street_name, locations.longitude, street_level_crimes.context, street_level_crimes.outcome_category, street_level_crimes.outcome_date, street_level_crimes.persistent_id, street_level_crimes.api_id, street_level_crimes.location_subtype, street_level_crimes.month \
+                \FROM street_level_crimes \
+                \INNER JOIN locations ON street_level_crimes.location_id = locations.location_id \
+                \INNER JOIN streets ON locations.street_id = streets.street_id \
+                \WHERE street_level_crimes.category = ?"
+    query conn sql [categoryName]
