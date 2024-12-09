@@ -29,7 +29,7 @@ data Entry = Entry {
     api_id_ :: Int,
     location_subtype_ :: String,
     month_ :: String
-} deriving (Show)
+} deriving (Show, Generic)
 
 -- |Schema for locations table
 data Location = Location {

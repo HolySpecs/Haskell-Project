@@ -20,7 +20,7 @@ import Database
       removeDB,
       saveRecords,
       queryCategoryTotalEntries,
-      queryCategoryAllEntries)
+      queryCategoryAllEntries, getStreetsData, getLocationsData, getEntriesData)
 
 main :: IO ()
 main = do
@@ -52,7 +52,26 @@ main = do
                     print "Saved!"
         ["delete"] -> do
             removeDB
-        --["dumpdata"] -> do
+        ["dumpdata"] -> do
+            conn <- initialiseDB
+            -- streets
+            print "Fetching streets data"
+            streetsData <- getStreetsData conn
+            display $ take 100 streetsData
+            saveToFile "streets.json" streetsData
+            print "streets table saved to streets.json"
+            -- locations
+            print "Fetching locations data"
+            locationsData <- getLocationsData conn
+            display $ take 100 locationsData
+            saveToFile "locations.json" locationsData
+            print "locations table saved to locations.json"
+            -- street_level_crimes
+            print "Fetching street_level_crimes data"
+            entriesData <- getEntriesData conn
+            display $ take 100 entriesData
+            saveToFile "street_level_crimes.json" entriesData
+            print "street_level_crimes table saved to street_level_crimes.json"
 
         -- add query option below
         ["category", categoryName] -> do

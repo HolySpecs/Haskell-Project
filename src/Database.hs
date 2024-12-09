@@ -2,6 +2,7 @@
 Module          : Database
 Description     : Operations relating to databases are located here
 Copyright       : (c) Nicholas Henryanto, 2024
+                  (c) Chidanand Nagappa Kesti, 2024
 Maintainer      : ec20260@qmul.ac.uk
 -}
 
@@ -15,7 +16,10 @@ module Database (
     createTables,
     saveRecords,
     queryCategoryTotalEntries,
-    queryCategoryAllEntries
+    queryCategoryAllEntries,
+    getEntriesData,
+    getLocationsData,
+    getStreetsData
 ) where
 
 -- See more Database.SQLite.Simple examples at
@@ -186,6 +190,22 @@ saveRecords :: Connection -> [Record] -> IO ()
 saveRecords conn = mapM_ (createRecord conn)
 
 -- | Queries to display data to the user
+
+-- | Get all data from streets
+getStreetsData :: Connection -> IO [Street]
+getStreetsData conn = do
+    let streetsQuery = "SELECT * FROM streets"
+    query_ conn streetsQuery
+
+getLocationsData :: Connection -> IO [Location]
+getLocationsData conn = do
+    let locationsQuery = "SELECT * FROM locations"
+    query_ conn locationsQuery
+
+getEntriesData :: Connection -> IO [Entry]
+getEntriesData conn = do
+    let entriesQuery = "SELECT * FROM street_level_crimes"
+    query_ conn entriesQuery
 
 -- | Query to list unique crime categories and group them
 queryCategoryTotalEntries :: Connection -> IO ()

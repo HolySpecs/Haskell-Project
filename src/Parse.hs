@@ -8,16 +8,20 @@ Maintainer      : ec20260@qmul.ac.uk
 {-# OPTIONS_GHC -Wno-orphans #-}
 
 module Parse (
-    parseRecords
+    parseRecords,
+    saveToFile,
+    display
 ) where
 
 import Types
 import Data.Aeson
 import qualified Data.ByteString.Lazy.Char8 as L8
 import qualified Data.Vector as V
+import Data.Aeson.Encode.Pretty
 
 instance FromJSON Street
 instance FromJSON Location
+instance FromJSON Entry
 
 -- | Parse one record from the JSON file
 instance FromJSON Record where
@@ -65,3 +69,24 @@ instance ToJSON Record
 instance ToJSON Location
 instance ToJSON Street
 instance ToJSON Records
+instance ToJSON Entry
+
+class Savable a where
+    saveToFile :: FilePath -> a -> IO ()
+    display :: a -> IO ()
+
+instance Savable Entry where
+    saveToFile filePath entries = L8.writeFile filePath (encodePretty entries)
+    display entries = L8.putStrLn $ encodePretty entries
+
+instance Savable Location where
+    saveToFile filePath locations = L8.writeFile filePath (encodePretty locations)
+    display locations = L8.putStrLn $ encodePretty locations
+
+instance Savable Street where
+    saveToFile filePath streets = L8.writeFile filePath (encodePretty streets)
+    display streets = L8.putStrLn $ encodePretty streets
+
+instance ToJSON a => Savable [a] where
+    saveToFile filePath items = L8.writeFile filePath (encodePretty items)
+    display items = L8.putStrLn $ encodePretty items
