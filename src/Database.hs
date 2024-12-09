@@ -189,19 +189,19 @@ createRecord conn record = do
 saveRecords :: Connection -> [Record] -> IO ()
 saveRecords conn = mapM_ (createRecord conn)
 
--- | Queries to display data to the user
-
--- | Get all data from streets
+-- | Get all data from streets table
 getStreetsData :: Connection -> IO [Street]
 getStreetsData conn = do
     let streetsQuery = "SELECT * FROM streets"
     query_ conn streetsQuery
 
+-- | Get all the data from locations table
 getLocationsData :: Connection -> IO [Location]
 getLocationsData conn = do
     let locationsQuery = "SELECT * FROM locations"
     query_ conn locationsQuery
 
+-- | Get all the data from street_level_crimes table
 getEntriesData :: Connection -> IO [Entry]
 getEntriesData conn = do
     let entriesQuery = "SELECT * FROM street_level_crimes"

@@ -50,8 +50,10 @@ main = do
                     let firstFew = take 100000 (records recs)
                     saveRecords conn firstFew
                     print "Saved!"
+        -- | delete the database file
         ["delete"] -> do
             removeDB
+        -- | obtain all the data from each table and save them in their own file
         ["dumpdata"] -> do
             conn <- initialiseDB
             -- streets
@@ -73,11 +75,12 @@ main = do
             saveToFile "street_level_crimes.json" entriesData
             print "street_level_crimes table saved to street_level_crimes.json"
 
-        -- add query option below
+        -- | Given a category, return crimes with that category
         ["category", categoryName] -> do
             conn <- initialiseDB
             entries <- queryCategoryAllEntries conn categoryName
             mapM_ print entries
+        -- | Group and display the categories in the street_level_crimes table
         ["categorycount"] -> do
             conn <- initialiseDB
             queryCategoryTotalEntries conn

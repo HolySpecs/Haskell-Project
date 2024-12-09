@@ -19,6 +19,7 @@ import qualified Data.ByteString.Lazy.Char8 as L8
 import qualified Data.Vector as V
 import Data.Aeson.Encode.Pretty
 
+-- | Obtain data, using generics
 instance FromJSON Street
 instance FromJSON Location
 instance FromJSON Entry
@@ -61,32 +62,38 @@ instance FromJSON Records where
         records <- mapM parseJSON (V.toList arr)
         return $ Records records
 
+-- | parser
 parseRecords :: L8.ByteString -> Either String Records
 parseRecords json = eitherDecode json :: Either String Records
 
--- | Display the data as JSON
+-- | Display the data as JSON using generics
 instance ToJSON Record
 instance ToJSON Location
 instance ToJSON Street
 instance ToJSON Records
 instance ToJSON Entry
 
+-- | class that lets the user see the data and savable
 class Savable a where
     saveToFile :: FilePath -> a -> IO ()
     display :: a -> IO ()
 
+-- | instance for Entry
 instance Savable Entry where
     saveToFile filePath entries = L8.writeFile filePath (encodePretty entries)
     display entries = L8.putStrLn $ encodePretty entries
 
+-- | instance for Location
 instance Savable Location where
     saveToFile filePath locations = L8.writeFile filePath (encodePretty locations)
     display locations = L8.putStrLn $ encodePretty locations
 
+-- | instance for Street
 instance Savable Street where
     saveToFile filePath streets = L8.writeFile filePath (encodePretty streets)
     display streets = L8.putStrLn $ encodePretty streets
 
+-- | instance when we have a list of items
 instance ToJSON a => Savable [a] where
     saveToFile filePath items = L8.writeFile filePath (encodePretty items)
     display items = L8.putStrLn $ encodePretty items
