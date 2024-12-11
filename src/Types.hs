@@ -17,7 +17,7 @@ module Types (
 ) where
 import GHC.Generics
 
--- |The entry that is going in the street_level_crimes table
+-- | The entry that is going in the street_level_crimes table
 data Entry = Entry {
     category_ :: String,
     location_type_ :: String,
@@ -31,7 +31,7 @@ data Entry = Entry {
     month_ :: String
 } deriving (Show, Generic)
 
--- |Schema for locations table
+-- | Schema for locations table
 data Location = Location {
     location_id :: Int,
     latitude_ :: String,
@@ -39,19 +39,19 @@ data Location = Location {
     longitude_ :: String
 } deriving (Show, Generic)
 
--- |Schema for streets table
+-- | Schema for streets table
 data Street = Street {
     street_id_ :: Int,
     street_name_ :: String
 } deriving (Show, Generic)
 
---
+-- | Schema for outcome
 data Outcome = Outcome {
     outcome_category__ :: String,
     date :: String
 } deriving (Show, Generic)
 
--- |Schema to be parsed in from JSON file
+-- | Schema to be parsed in from JSON file
 data Record = Record {
     category :: String,
     location_type :: String,
@@ -68,7 +68,7 @@ data Record = Record {
     month :: String
 } deriving (Show, Generic)
 
--- |Keep the collection of records
+-- | Keep the collection of records
 newtype Records = Records {
     records :: [Record]
 } deriving (Show, Generic)

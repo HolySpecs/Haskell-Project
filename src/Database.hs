@@ -19,7 +19,8 @@ module Database (
     queryCategoryAllEntries,
     getEntriesData,
     getLocationsData,
-    getStreetsData
+    getStreetsData,
+    queryCrimesStreetID
 ) where
 
 -- See more Database.SQLite.Simple examples at
@@ -213,6 +214,16 @@ queryCategoryTotalEntries conn = do
     let categoryQuery = "SELECT category, COUNT(*) FROM street_level_crimes GROUP BY category"
     queryResults <- query_ conn categoryQuery :: IO [(String, Int)]
     mapM_ (\(category, count) -> putStrLn $ "Category: " ++ category ++ ", Count: " ++ show count) queryResults
+
+-- | Query to list crimes given streetID
+queryCrimesStreetID :: Connection -> Int -> IO [Entry]
+queryCrimesStreetID conn street_id = do
+    let dbQuery = "SELECT category, location_type, street_level_crimes.location_id, context, outcome_category, outcome_date, persistent_id, api_id, location_subtype, month \
+                \FROM street_level_crimes \
+                \INNER JOIN locations ON street_level_crimes.location_id = locations.location_id \
+                \INNER JOIN streets ON locations.street_id = streets.street_id \
+                \WHERE streets.street_id=?"
+    query conn dbQuery [street_id]
 
 -- | Query to return records with given category
 queryCategoryAllEntries :: Connection -> String -> IO [Record]

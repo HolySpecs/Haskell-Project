@@ -15,12 +15,7 @@ import Types
 import Fetch
 import Parse
 import Database
-    ( createTables,
-      initialiseDB,
-      removeDB,
-      saveRecords,
-      queryCategoryTotalEntries,
-      queryCategoryAllEntries, getStreetsData, getLocationsData, getEntriesData)
+import Text.Read
 
 main :: IO ()
 main = do
@@ -54,27 +49,40 @@ main = do
         ["delete"] -> do
             removeDB
         -- | obtain all the data from each table and save them in their own file
-        ["dumpdata"] -> do
+        ["dumpdata", tableName] -> do
             conn <- initialiseDB
-            -- streets
-            print "Fetching streets data"
-            streetsData <- getStreetsData conn
-            display $ take 100 streetsData
-            saveToFile "streets.json" streetsData
-            print "streets table saved to streets.json"
-            -- locations
-            print "Fetching locations data"
-            locationsData <- getLocationsData conn
-            display $ take 100 locationsData
-            saveToFile "locations.json" locationsData
-            print "locations table saved to locations.json"
-            -- street_level_crimes
-            print "Fetching street_level_crimes data"
-            entriesData <- getEntriesData conn
-            display $ take 100 entriesData
-            saveToFile "street_level_crimes.json" entriesData
-            print "street_level_crimes table saved to street_level_crimes.json"
-
+            case tableName of
+                "streets" -> do
+                    -- streets
+                    print "Fetching streets data"
+                    streetsData <- getStreetsData conn
+                    display $ take 100 streetsData
+                    saveToFile "streets.json" streetsData
+                    print "streets table saved to streets.json"
+                "locations" -> do
+                    -- locations
+                    print "Fetching locations data"
+                    locationsData <- getLocationsData conn
+                    display $ take 100 locationsData
+                    saveToFile "locations.json" locationsData
+                    print "locations table saved to locations.json"
+                "street_level_crimes" -> do
+                    -- street_level_crimes
+                    print "Fetching street_level_crimes data"
+                    entriesData <- getEntriesData conn
+                    display $ take 100 entriesData
+                    saveToFile "street_level_crimes.json" entriesData
+                    print "street_level_crimes table saved to street_level_crimes.json"
+                "all" -> do
+                    print "Fetching all data"
+                    streetsData <- getStreetsData conn
+                    locationsData <- getLocationsData conn
+                    entriesData <- getEntriesData conn
+                    saveToFile "streets.json" streetsData
+                    saveToFile "locations.json" locationsData
+                    saveToFile "street_level_crimes.json" entriesData
+                    print "streets.json, locations.json and street_level_crimes.json produced"
+                _ -> print "Not Valid input. Acceptable: streets, locations, street_level_crimes, all"
         -- | Given a category, return crimes with that category
         ["category", categoryName] -> do
             conn <- initialiseDB
@@ -84,7 +92,14 @@ main = do
         ["categorycount"] -> do
             conn <- initialiseDB
             queryCategoryTotalEntries conn
-
+        ["crimesbystreetid", streetid] -> do
+            case readMaybe streetid :: Maybe Int of
+                Just x -> do
+                        conn <- initialiseDB
+                        -- function to get the results
+                        entries <- queryCrimesStreetID conn x
+                        display entries
+                Nothing -> print "Enter an integer number for streetid"
         _ -> syntaxError
 
 -- | Terminal Usage Instructions
@@ -94,8 +109,8 @@ syntaxError = putStrLn
     \\n\
     \create                                 create sqlite database and tables\n\
     \loaddata                               download data from API and save to the database\n\
-    \dumpdata                               generate data.json file with all data on database\n\
+    \dumpdata <tableName>                   generate json data files for tableName. Acceptable inputs: streets, locations, street_level_crimes, all\n\
     \delete                                 delete sqlite database file\n\
-    \category <categoryName>                Print all entries for a given category (e.g. anti-social-behaviour)\n\
     \categorycount                          show the amount of crime categories stored in street_level_crimes\n\
-    \<query> <query_args>                   run some queries on the database\n"
+    \category <categoryName>                print all entries for a given category (e.g. anti-social-behaviour)\n\
+    \crimesbystreetid <streetid>            print all entries given streetid (must be int)"
