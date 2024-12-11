@@ -20,7 +20,8 @@ module Database (
     getEntriesData,
     getLocationsData,
     getStreetsData,
-    queryCrimesStreetID
+    queryCrimesStreetID,
+    queryCrimesDate
 ) where
 
 -- See more Database.SQLite.Simple examples at
@@ -235,3 +236,8 @@ queryCategoryAllEntries conn categoryName = do
                 \INNER JOIN streets ON locations.street_id = streets.street_id \
                 \WHERE street_level_crimes.category = ?"
     query conn sql [categoryName]
+
+queryCrimesDate :: Connection -> String ->IO [Entry]
+queryCrimesDate conn yearMonth = do
+    let sql = "SELECT * FROM street_level_crimes WHERE month=?"
+    query conn sql [yearMonth]

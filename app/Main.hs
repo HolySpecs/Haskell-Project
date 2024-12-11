@@ -27,12 +27,12 @@ main = do
             createTables conn
             hSetBuffering stdout NoBuffering
         -- | Ask the API for the JSON data and save it in SQLite DB
-        ["loaddata"] -> do
+        ["loaddata", year, numMonth] -> do
             conn <- initialiseDB
             -- | Get the crimes that occured in the area of Newham
             -- On September 2024 with latitude longitude of
             -- [51.585,0.030:51.492,-0.051:51.498,0.124]
-            let url = "https://data.police.uk/api/crimes-street/all-crime?date=2024-09&poly=51.585,0.030:51.492,-0.051:51.498,0.124"
+            let url = "https://data.police.uk/api/crimes-street/all-crime?date="++ year ++ "-"++ numMonth ++"&poly=51.585,0.030:51.492,-0.051:51.498,0.124"
             print "Downloading"
             -- | Download the JSON data from the API url
             json <- download url
@@ -83,6 +83,11 @@ main = do
                     saveToFile "street_level_crimes.json" entriesData
                     print "streets.json, locations.json and street_level_crimes.json produced"
                 _ -> print "Not Valid input. Acceptable: streets, locations, street_level_crimes, all"
+        ["date", year, numMonth] -> do
+            conn <- initialiseDB
+            let yearMonth = year ++ "-" ++ numMonth
+            entries <- queryCrimesDate conn yearMonth
+            display entries
         -- | Given a category, return crimes with that category
         ["category", categoryName] -> do
             conn <- initialiseDB
@@ -108,9 +113,10 @@ syntaxError = putStrLn
     "Usage: stack run -- [args]\n\
     \\n\
     \create                                 create sqlite database and tables\n\
-    \loaddata                               download data from API and save to the database\n\
+    \loaddata <year> <month>                download data from API and save to the database, providing year and month number (e.g. 2024 09)\n\
     \dumpdata <tableName>                   generate json data files for tableName. Acceptable inputs: streets, locations, street_level_crimes, all\n\
     \delete                                 delete sqlite database file\n\
+    \date <year> <month>                    print all entries for a given year and month (e.g. 2024 09)\n\
     \categorycount                          show the amount of crime categories stored in street_level_crimes\n\
     \category <categoryName>                print all entries for a given category (e.g. anti-social-behaviour)\n\
     \crimesbystreetid <streetid>            print all entries given streetid (must be int)"
