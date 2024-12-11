@@ -30,7 +30,6 @@ main = do
         ["loaddata", year, numMonth] -> do
             conn <- initialiseDB
             -- | Get the crimes that occured in the area of Newham
-            -- On September 2024 with latitude longitude of
             -- [51.585,0.030:51.492,-0.051:51.498,0.124]
             let url = "https://data.police.uk/api/crimes-street/all-crime?date="++ year ++ "-"++ numMonth ++"&poly=51.585,0.030:51.492,-0.051:51.498,0.124"
             print "Downloading"
