@@ -2,6 +2,7 @@
 Module          : Types
 Description     : Denoting the types used and what fields are used
 Copyright       : (c) Nicholas Henryanto, 2024
+                  (c) Chidanand Nagappa Kesti, 2024
 Maintainer      : ec20260@qmul.ac.uk
 
 Group 24, Assigned the UK Police web api and getting the street
@@ -34,16 +35,20 @@ main = do
             let url = "https://data.police.uk/api/crimes-street/all-crime?date="++ year ++ "-"++ numMonth ++"&poly=51.585,0.030:51.492,-0.051:51.498,0.124"
             print "Downloading"
             -- | Download the JSON data from the API url
-            json <- download url
-            print "Parsing..."
-            -- | Parse the data and save it to the SQLite DB
-            case (parseRecords json) of
-                Left err -> print err
-                Right recs -> do
-                    print "Saving on DB..."
-                    let firstFew = take 100000 (records recs)
-                    saveRecords conn firstFew
-                    print "Saved!"
+            result <- download url
+            case result of
+                Left err -> print $ "Error Encountered: " ++ show err
+                Right json -> do
+                    print "Parsing..."
+                    print "Parsing..."
+                    -- | Parse the data and save it to the SQLite DB
+                    case parseRecords json of
+                        Left err -> print err
+                        Right recs -> do
+                            print "Saving on DB..."
+                            let firstFew = take 100000 (records recs)
+                            saveRecords conn firstFew
+                            print "Saved!"
         -- | delete the database file
         ["delete"] -> do
             removeDB

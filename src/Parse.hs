@@ -19,10 +19,9 @@ import qualified Data.ByteString.Lazy.Char8 as L8
 import qualified Data.Vector as V
 import Data.Aeson.Encode.Pretty
 
--- | Obtain data, using generics
-instance FromJSON Street
-instance FromJSON Location
-instance FromJSON Entry
+instance FromJSON Street -- ^ Obtain data, using generics
+instance FromJSON Location -- ^ Obtain data, using generics
+instance FromJSON Entry -- ^ Obtain data, using generics
 
 -- | Parse one record from the JSON file
 instance FromJSON Record where
@@ -66,16 +65,17 @@ instance FromJSON Records where
 parseRecords :: L8.ByteString -> Either String Records
 parseRecords json = eitherDecode json :: Either String Records
 
--- | Display the data as JSON using generics
-instance ToJSON Record
-instance ToJSON Location
-instance ToJSON Street
-instance ToJSON Records
-instance ToJSON Entry
+instance ToJSON Record -- ^ Display the data as JSON using generics
+instance ToJSON Location -- ^ Display the data as JSON using generics
+instance ToJSON Street -- ^ Display the data as JSON using generics
+instance ToJSON Records -- ^ Display the data as JSON using generics
+instance ToJSON Entry -- ^ Display the data as JSON using generics
 
 -- | class that lets the user see the data and savable
 class Savable a where
+    -- | function to save a given table as a json file
     saveToFile :: FilePath -> a -> IO ()
+    -- | display the result to the user using aeson-pretty
     display :: a -> IO ()
 
 -- | instance for Entry
