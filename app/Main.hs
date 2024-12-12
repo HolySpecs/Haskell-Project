@@ -40,7 +40,6 @@ main = do
                 Left err -> print $ "Error Encountered: " ++ show err
                 Right json -> do
                     print "Parsing..."
-                    print "Parsing..."
                     -- | Parse the data and save it to the SQLite DB
                     case parseRecords json of
                         Left err -> print err
